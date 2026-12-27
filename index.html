@@ -447,7 +447,7 @@ footer{text-align:center;font-size:10px;color:#8A9AAA;padding:6px 12px calc(16px
       if(recId!==null){ dbDel(recId).then(refreshPending,function(){}); currentId=null; }
       currentUpid=null;
     }).catch(function(){
-      setStatus('مش متأكد إن الرفع وصل — التسجيل لسه محفوظ، جرّب تاني.','err');
+      setStatus('مش عارف يرفع — جرّب تاني. التسجيل لسه محفوظ على الجهاز.','err');
     }).then(function(){
       upBtn.disabled=false; upBtn.textContent=old;
     });
