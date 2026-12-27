@@ -43,6 +43,13 @@ main{padding:12px;display:flex;flex-direction:column;gap:10px;flex:1 1 auto}
 .finfo{font-size:11px;color:#647A90;margin-top:9px;direction:ltr;text-align:right}
 .ops{display:flex;gap:8px;margin-top:11px}
 .ops .btn{flex:1;padding:11px 5px;font-size:11.5px;white-space:nowrap}
+.lbl{display:block;font-size:10.5px;color:#647A90;margin-bottom:6px}
+.inp{width:100%;font-family:inherit;font-size:12px;padding:11px 10px;border:1px solid #C3D0DB;background:#fff;color:#0E4069;border-radius:0;direction:ltr;text-align:left;-webkit-appearance:none}
+.inp:focus{outline:none;border-color:#0E4069}
+.cfgmsg{font-size:10.5px;line-height:1.85;margin-top:9px;padding:7px 9px;border:1px solid #F0DCAE;background:#FFF8E9;color:#8A5B12;word-break:break-all}
+.cfgmsg.ok{border-color:#B9DEC9;background:#EDF7F1;color:#1B7A4A}
+.cfgmsg.err{border-color:#E3B4AE;background:#FDECEA;color:#8E2B20}
+.cfgmsg[hidden]{display:none}
 .upstatus{font-size:11px;line-height:1.85;margin-top:10px;padding:7px 10px;border:1px solid #F0DCAE;background:#FFF8E9;color:#8A5B12}
 .upstatus.ok{border-color:#B9DEC9;background:#EDF7F1;color:#1B7A4A}
 .upstatus.err{border-color:#E3B4AE;background:#FDECEA;color:#8E2B20}
@@ -112,6 +119,18 @@ footer{text-align:center;font-size:10px;color:#8A9AAA;padding:6px 12px calc(16px
       <div class="body" id="pendList"></div>
       <div class="pendnote">محفوظة على الجهاز — مش هتضيع لو الصفحة اتقفلت أو النت فصل.</div>
     </section>
+    <section class="card">
+      <h2>الإعدادات<span class="tag">رابط الرفع</span></h2>
+      <div class="body">
+        <label class="lbl" for="urlIn">رابط الرفع (Apps Script Web app)</label>
+        <input id="urlIn" class="inp" type="url" inputmode="url" dir="ltr" autocomplete="off" spellcheck="false" placeholder="https://script.google.com/macros/s/.../exec">
+        <div class="ops">
+          <button id="testUrl" class="btn small" type="button">اختبر الرابط</button>
+          <button id="saveUrl" class="btn small" type="button">احفظ</button>
+        </div>
+        <div id="cfgMsg" class="cfgmsg" hidden></div>
+      </div>
+    </section>
   </main>
 
   <footer>نسخة تجربة — Zoser RMC</footer>
@@ -131,11 +150,13 @@ footer{text-align:center;font-size:10px;color:#8A9AAA;padding:6px 12px calc(16px
       clearAudioBtn=document.getElementById('clearAudio'),
       upBtn=document.getElementById('upBtn'), upStatus=document.getElementById('upStatus'),
       reBtn=document.getElementById('reBtn'),
+      urlIn=document.getElementById('urlIn'), saveUrlBtn=document.getElementById('saveUrl'),
+      testUrlBtn=document.getElementById('testUrl'), cfgMsg=document.getElementById('cfgMsg'),
       pendCard=document.getElementById('pendCard'), pendList=document.getElementById('pendList'),
       pendCount=document.getElementById('pendCount');
 
   var recorder=null, stream=null, chunks=[], lastBlob=null, lastUrl=null, currentId=null,
-      recording=false, startedAt=0, tick=null, sessionMime='audio/webm', sessionSecs=0;
+      recording=false, startedAt=0, tick=null, sessionMime='audio/webm', sessionSecs=0, currentUpid=null;
 
   var rowUrls=[];
 
@@ -209,6 +230,23 @@ footer{text-align:center;font-size:10px;color:#8A9AAA;padding:6px 12px calc(16px
         var tx=db.transaction(STORE,'readwrite'), q=tx.objectStore(STORE).delete(id);
         q.onsuccess=function(){ res(true); };
         q.onerror=function(){ rej(q.error); };
+      });
+    });
+  }
+
+  function dbPatch(id,patch){
+    return idb().then(function(db){
+      return new Promise(function(res,rej){
+        var tx=db.transaction(STORE,'readwrite'), st=tx.objectStore(STORE), g=st.get(id);
+        g.onsuccess=function(){
+          var r=g.result;
+          if(!r){ res(null); return; }
+          for(var k in patch){ if(patch.hasOwnProperty(k)) r[k]=patch[k]; }
+          var p=st.put(r);
+          p.onsuccess=function(){ res(r); };
+          p.onerror=function(){ rej(p.error); };
+        };
+        g.onerror=function(){ rej(g.error); };
       });
     });
   }
@@ -334,7 +372,8 @@ footer{text-align:center;font-size:10px;color:#8A9AAA;padding:6px 12px calc(16px
     setPlayer(blob,sessionSecs,sessionMime,null);
     stateTxt.textContent='التسجيل جاهز';
     setStatus('فيه تسجيل مستني الرفع — محفوظ على الجهاز.');
-    var rec={blob:blob,mime:sessionMime,secs:sessionSecs,size:blob.size,created:new Date().toISOString()};
+    currentUpid=newUpid();
+    var rec={blob:blob,mime:sessionMime,secs:sessionSecs,size:blob.size,created:new Date().toISOString(),upid:currentUpid};
     dbAdd(rec).then(function(id){
       currentId=id;
       refreshPending();
@@ -354,37 +393,112 @@ footer{text-align:center;font-size:10px;color:#8A9AAA;padding:6px 12px calc(16px
   });
 
   /* ================= الرفع ================= */
+  var LS_URL='zoser_upload_url';
+  function savedUrl(){ try{ return (localStorage.getItem(LS_URL)||'').trim(); }catch(e){ return ''; } }
+  function effectiveUrl(){ return savedUrl() || UPLOAD_URL; }
+  function newUpid(){ return Math.random().toString(36).slice(2,8).toUpperCase(); }
+
   function fileName(){
     var d=new Date();
-    return 'zoser-rec-'+d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())+'-'+pad(d.getHours())+pad(d.getMinutes())+'.'+extFor(sessionMime);
+    return 'report-'+d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())+'-'+pad(d.getHours())+pad(d.getMinutes())+'-'+(currentUpid||'')+'.'+extFor(sessionMime);
+  }
+
+  function jsonp(url,params,timeoutMs){
+    return new Promise(function(resolve,reject){
+      var name='__zcb'+Math.floor(Math.random()*1e9);
+      var s=document.createElement('script');
+      var done=false;
+      var t=setTimeout(function(){ cleanup(); reject(new Error('timeout')); }, timeoutMs||9000);
+      function cleanup(){
+        if(done) return; done=true; clearTimeout(t);
+        try{ delete window[name]; }catch(e){ window[name]=undefined; }
+        if(s.parentNode) s.parentNode.removeChild(s);
+      }
+      window[name]=function(data){ cleanup(); resolve(data); };
+      var q=[];
+      for(var k in params){ if(params.hasOwnProperty(k)) q.push(encodeURIComponent(k)+'='+encodeURIComponent(params[k])); }
+      q.push('callback='+encodeURIComponent(name));
+      s.src=url+(url.indexOf('?')>=0?'&':'?')+q.join('&');
+      s.onerror=function(){ cleanup(); reject(new Error('network')); };
+      document.head.appendChild(s);
+    });
+  }
+
+  function confirmUpload(url,upid){
+    var tries=0, max=10; // كل 3 ثواني لحد 30 ثانية
+    return new Promise(function(resolve,reject){
+      function tick(){
+        tries++;
+        jsonp(url,{check:'1',id:upid},8000).then(function(d){
+          if(d && d.found){ resolve(d); return; }
+          if(tries>=max){ reject(new Error('not-found')); return; }
+          setTimeout(tick,3000);
+        },function(){
+          if(tries>=max){ reject(new Error('network')); return; }
+          setTimeout(tick,3000);
+        });
+      }
+      tick();
+    });
   }
 
   function upload(){
     if(!lastBlob){ setStatus('مفيش تسجيل يترفع — سجل الأول.','err'); return; }
-    if(!UPLOAD_URL){
-      setStatus('الرفع لسه مش متوصل — الخطوة الجاية. التسجيل محفوظ على الجهاز ومش هيضيع.','');
-      return;
+    var url=effectiveUrl();
+    if(!url){ setStatus('حط رابط الرفع في الإعدادات الأول.','err'); return; }
+    if(!currentUpid){
+      currentUpid=newUpid();
+      if(currentId!==null){ var pid=currentId, up=currentUpid; dbPatch(pid,{upid:up}).then(function(){},function(){}); }
     }
+    var upid=currentUpid, recId=currentId;
     upBtn.disabled=true; var old=upBtn.textContent; upBtn.textContent='بيترفع…';
-    setStatus('بيرفع التسجيل…','');
-    var id=currentId;
+    setStatus('بيرفع التسجيل… بنتأكد إنه وصل، استنى شوية.','');
     getAudioBase64().then(function(b64){
-      return fetch(UPLOAD_URL,{
+      return fetch(url,{
         method:'POST',
+        mode:'no-cors',
         headers:{'Content-Type':'text/plain;charset=utf-8'},
-        body:JSON.stringify({name:fileName(),mime:sessionMime,secs:sessionSecs,b64:b64})
+        body:JSON.stringify({id:upid,name:fileName(),mime:sessionMime,secs:sessionSecs,b64:b64})
       });
-    }).then(function(r){ return r.json(); }).then(function(res){
-      if(!res || !res.ok) throw new Error((res&&res.error)||'upload-failed');
-      if(id!==null){ dbDel(id).then(refreshPending,function(){}); currentId=null; }
-      setStatus('اترفع التسجيل ✓','ok');
+    }).then(function(){
+      return confirmUpload(url,upid);
+    }).then(function(info){
+      setStatus('اترفع ✓','ok');
+      if(recId!==null){ dbDel(recId).then(refreshPending,function(){}); currentId=null; }
+      currentUpid=null;
     }).catch(function(){
-      setStatus('الرفع فشل — التسجيل محفوظ على الجهاز، جرّب تاني لما النت يرجع.','err');
+      setStatus('مش متأكد إن الرفع وصل — التسجيل لسه محفوظ، جرّب تاني.','err');
     }).then(function(){
       upBtn.disabled=false; upBtn.textContent=old;
     });
   }
   upBtn.addEventListener('click',upload);
+
+  /* ================= الإعدادات ================= */
+  function cfgSet(msg,kind){
+    cfgMsg.hidden=false;
+    cfgMsg.className='cfgmsg'+(kind?(' '+kind):'');
+    cfgMsg.textContent=msg;
+  }
+  urlIn.value=savedUrl();
+  saveUrlBtn.addEventListener('click',function(){
+    var v=(urlIn.value||'').trim();
+    if(v && !/^https:\/\//i.test(v)){ cfgSet('الرابط لازم يبدأ بـ https://','err'); return; }
+    if(v && !/\/exec(\?|$)/i.test(v)){ cfgSet('الرابط لازم ينتهي بـ /exec — ده لينك الـ Web app','err'); return; }
+    try{ localStorage.setItem(LS_URL,v); }catch(e){ cfgSet('مش قادر يحفظ في المتصفح','err'); return; }
+    cfgSet(v?'اتحفظ ✓':'اتمسح','ok');
+  });
+  testUrlBtn.addEventListener('click',function(){
+    var v=(urlIn.value||'').trim()||effectiveUrl();
+    if(!v){ cfgSet('مفيش رابط','err'); return; }
+    cfgSet('بيفحص الرابط…','');
+    jsonp(v,{ping:'1'},9000).then(function(d){
+      if(d && d.ok){ cfgSet('الرابط شغال ✓','ok'); }
+      else { cfgSet('الرابط مش بيرد — اتأكد من الـ Deploy والوصول Anyone','err'); }
+    },function(){
+      cfgSet('الرابط مش بيرد — اتأكد من الـ Deploy والوصول Anyone','err');
+    });
+  });
 
   /* سجل تاني: يمسح التسجيل الحالي ويبدأ تسجيل جديد على طول */
   reBtn.addEventListener('click',function(){
@@ -416,6 +530,8 @@ footer{text-align:center;font-size:10px;color:#8A9AAA;padding:6px 12px calc(16px
     if(list.length){
       list.sort(function(a,b){ return (b.created||'').localeCompare(a.created||''); });
       var newest=list[0];
+      sessionMime=newest.mime||'audio/webm'; sessionSecs=newest.secs||0;
+      currentUpid=newest.upid||null;
       setPlayer(newest.blob,newest.secs,newest.mime,newest.id);
       stateTxt.textContent='التسجيل جاهز';
       setStatus('فيه تسجيل مستني الرفع — محفوظ على الجهاز.');
