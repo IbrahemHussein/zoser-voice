@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0E4069">
+<title>Zoser — تسجيل التقرير بالصوت</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:#EEF2F6}
+body{font-family:'Noto Kufi Arabic','Noto Sans Arabic',Tahoma,'Segoe UI',system-ui,sans-serif;direction:rtl;color:#101C28;-webkit-font-smoothing:antialiased;-webkit-text-size-adjust:100%}
+.app{max-width:430px;margin:0 auto;min-height:100vh;display:flex;flex-direction:column;background:#EEF2F6}
+header{background:#0E4069;color:#fff;padding:13px 14px 12px;border-bottom:3px solid #FBAC27;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.brand .z{font-weight:700;letter-spacing:.14em;color:#FBAC27;font-size:17px;line-height:1;display:block}
+.brand .s{font-size:7.5px;letter-spacing:.18em;color:#BFD3E4;display:block;margin-top:4px}
+header .t{font-size:13px;font-weight:700;text-align:left}
+header .t small{display:block;font-size:9px;color:#BFD3E4;font-weight:400;margin-top:3px}
+main{padding:12px;display:flex;flex-direction:column;gap:10px;flex:1 1 auto}
+.card{background:#fff;border:1px solid #D5DEE7}
+.card>h2{font-size:11.5px;font-weight:700;color:#0E4069;padding:10px 12px;border-bottom:1px solid #D5DEE7;background:#F7F9FC;display:flex;align-items:center;gap:7px}
+.card>h2::before{content:'';width:3px;height:13px;background:#FBAC27;display:inline-block;flex:none}
+.body{padding:12px}
+.btn{font-family:inherit;font-size:15px;font-weight:700;border:1px solid #C3D0DB;background:#fff;color:#0E4069;width:100%;padding:16px 12px;cursor:pointer;text-align:center;border-radius:0;-webkit-tap-highlight-color:transparent}
+.btn:active{transform:translateY(1px)}
+.btn.primary{background:#FBAC27;border-color:#E09A18;color:#2A1B00;font-size:16px}
+.btn.stop{background:#B3261E;border-color:#8C231B;color:#fff;font-size:16px}
+.btn.small{padding:10px 12px;font-size:12px;font-weight:700}
+.btn[disabled]{opacity:.5;cursor:default}
+.meta{display:flex;align-items:center;gap:8px;margin-top:12px;font-size:11.5px;color:#647A90}
+.meta .timer{margin-right:auto;font-size:22px;font-weight:700;color:#0E4069;direction:ltr;font-variant-numeric:tabular-nums;letter-spacing:.04em}
+.dot{width:9px;height:9px;border-radius:50%;background:#B7C4CF;flex:none}
+.dot.on{background:#B3261E;animation:pulse 1.5s infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(179,38,30,.45)}70%{box-shadow:0 0 0 9px rgba(179,38,30,0)}100%{box-shadow:0 0 0 0 rgba(179,38,30,0)}}
+.wave{display:none;align-items:flex-end;justify-content:center;gap:3px;height:30px;margin-top:10px;direction:ltr}
+.wave.on{display:flex}
+.wave i{display:block;width:4px;background:#FBAC27;transform-origin:bottom;animation:wv 900ms ease-in-out infinite}
+@keyframes wv{0%,100%{transform:scaleY(.45)}50%{transform:scaleY(1)}}
+.alert{border:1px solid #E3B4AE;background:#FDECEA;color:#8E2B20;font-size:12px;line-height:1.95;padding:11px 12px;display:flex;gap:9px}
+.alert b{display:block;font-size:12.5px;margin-bottom:3px;color:#7A231A}
+.alert .ic{flex:none;width:16px;height:16px;margin-top:2px}
+.alert[hidden]{display:none}
+.transcript{min-height:132px;font-size:15px;line-height:2.15;color:#101C28;word-break:break-word}
+.transcript .final{font-weight:700}
+.transcript .interim{color:#8A9AAA}
+.transcript .ph{color:#647A90;font-size:12.5px;line-height:2}
+.ops{display:flex;gap:8px;margin-top:12px}
+.ops .btn{flex:1}
+footer{text-align:center;font-size:10px;color:#8A9AAA;padding:6px 12px calc(16px + env(safe-area-inset-bottom))}
+.hint{font-size:10.5px;color:#647A90;line-height:1.9;margin-top:10px;text-align:center}
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div class="brand"><span class="z">ZOSER</span><span class="s">READY MIX CONCRETE</span></div>
+    <div class="t">تسجيل التقرير بالصوت<small>نسخة تجربة — من المتصفح</small></div>
+  </header>
+
+  <main>
+    <section class="card">
+      <h2>التسجيل</h2>
+      <div class="body">
+        <button id="btn" class="btn primary" type="button">ابدأ التسجيل</button>
+        <div class="meta">
+          <span id="dot" class="dot"></span>
+          <span id="stateTxt">جاهز للتسجيل</span>
+          <span id="timer" class="timer">00:00</span>
+        </div>
+        <div id="wave" class="wave" aria-hidden="true">
+          <i style="height:14px;animation-delay:0ms"></i><i style="height:22px;animation-delay:120ms"></i><i style="height:28px;animation-delay:240ms"></i>
+          <i style="height:18px;animation-delay:80ms"></i><i style="height:26px;animation-delay:200ms"></i><i style="height:20px;animation-delay:320ms"></i>
+          <i style="height:24px;animation-delay:160ms"></i><i style="height:16px;animation-delay:40ms"></i><i style="height:28px;animation-delay:280ms"></i>
+        </div>
+        <div class="hint">اتكلم عادي بالعامية — الكلام بيتكتب لوحده تحت.</div>
+      </div>
+    </section>
+
+    <div id="err" class="alert" hidden>
+      <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="#8E2B20" stroke-width="2" stroke-linecap="round"><path d="M12 3l9 17H3z"/><path d="M12 10v4"/><path d="M12 17.2v.4"/></svg>
+      <div><b id="errTitle">الميكروفون مقفول</b><span id="errTxt"></span></div>
+    </div>
+
+    <section class="card">
+      <h2>النص</h2>
+      <div class="body">
+        <div id="tr" class="transcript"><span class="ph">لسه مفيش كلام — اضغط «ابدأ التسجيل» واتكلم عادي.</span></div>
+        <div class="ops">
+          <button id="copy" class="btn small" type="button">نسخ</button>
+          <button id="clear" class="btn small" type="button">مسح</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>نسخة تجربة — Zoser RMC</footer>
+</div>
+
+<script>
+(function(){
+  var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  var btn=document.getElementById('btn'), timerEl=document.getElementById('timer'),
+      dot=document.getElementById('dot'), stateTxt=document.getElementById('stateTxt'),
+      wave=document.getElementById('wave'), tr=document.getElementById('tr'),
+      errBox=document.getElementById('err'), errTitle=document.getElementById('errTitle'),
+      errTxt=document.getElementById('errTxt'), copyBtn=document.getElementById('copy'),
+      clearBtn=document.getElementById('clear');
+
+  var rec=null, recording=false, finalText='', interimText='', startedAt=0, tick=null, restarts=0;
+
+  function esc(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+  function fmt(ms){var s=Math.floor(ms/1000),m=Math.floor(s/60),x=s%60;
+    return (m<10?'0':'')+m+':'+(x<10?'0':'')+x;}
+  function render(){
+    var h='';
+    if(finalText) h+='<span class="final">'+esc(finalText)+'</span>';
+    if(interimText) h+=' <span class="interim">'+esc(interimText)+'</span>';
+    if(!h) h='<span class="ph">لسه مفيش كلام — اضغط «ابدأ التسجيل» واتكلم عادي.</span>';
+    tr.innerHTML=h;
+  }
+  function showErr(title,msg){
+    errTitle.textContent=title; errTxt.textContent=msg; errBox.hidden=false;
+  }
+  function hideErr(){ errBox.hidden=true; }
+
+  function uiOn(){
+    btn.textContent='إيقاف التسجيل'; btn.classList.remove('primary'); btn.classList.add('stop');
+    dot.classList.add('on'); wave.classList.add('on');
+    stateTxt.textContent='بيسمع… اتكلم';
+  }
+  function uiOff(){
+    btn.textContent='ابدأ التسجيل'; btn.classList.remove('stop'); btn.classList.add('primary');
+    dot.classList.remove('on'); wave.classList.remove('on');
+    stateTxt.textContent = finalText ? 'واقف — النص جاهز' : 'واقف';
+  }
+
+  function stopRec(){
+    recording=false;
+    if(tick){clearInterval(tick);tick=null;}
+    if(rec){try{rec.stop();}catch(e){}}
+    uiOff();
+  }
+
+  function startRec(){
+    if(recording) return;
+    if(!SR){
+      showErr('المتصفح مش بيدعم التسجيل','افتح الصفحة على كروم — على الكمبيوتر أو أندرويد. المتصفح اللي معاك مش فيه تفريغ صوت عربي.');
+      return;
+    }
+    hideErr();
+    if(!rec){
+      rec=new SR();
+      rec.lang='ar-EG';
+      rec.continuous=true;
+      rec.interimResults=true;
+      rec.maxAlternatives=1;
+      rec.onresult=function(ev){
+        var i, live='';
+        for(i=ev.resultIndex;i<ev.results.length;i++){
+          var r=ev.results[i], txt=r[0]?r[0].transcript:'';
+          if(r.isFinal){ finalText=(finalText+' '+txt).replace(/\s+/g,' ').trim(); }
+          else { live+=txt; }
+        }
+        interimText=live;
+        render();
+      };
+      rec.onerror=function(ev){
+        var e=ev.error||'';
+        if(e==='not-allowed'||e==='service-not-allowed'){
+          stopRec();
+          showErr('الميكروفون مقفول','المتصفح مش سامح للصفحة تستخدم الميكروفون. دوس على أيقونة القفل (أو الميكروفون) اللي جنب عنوان الصفحة، اختار «السماح»، وبعدين اضغط «ابدأ التسجيل» تاني.');
+        } else if(e==='audio-capture'){
+          stopRec();
+          showErr('مفيش ميكروفون','اتأكد إن فيه مايك متاح ومش مستخدم في تطبيق تاني، وجرب تاني.');
+        } else if(e==='network'){
+          stopRec();
+          showErr('التفريغ محتاج إنترنت','النت واقف أو ضعيف. اتأكد من الاتصال وجرب تاني — الكلام اللي اتكتب محفوظ زي ما هو.');
+        } else if(e==='aborted'){
+          /* المستخدم وقف — مش خطأ */
+        } else if(e==='no-speech'){
+          /* مفيش كلام — سيبها تكمل */
+        } else {
+          stopRec();
+          showErr('حصلت مشكلة في التسجيل','اقفل الصفحة وافتحها تاني، ولو كررت جرّب من كروم على الكمبيوتر.');
+        }
+      };
+      rec.onend=function(){
+        if(recording && restarts<120){
+          restarts++;
+          setTimeout(function(){ if(recording){ try{rec.start();}catch(e){} } },350);
+        }
+      };
+    }
+    interimText='';
+    render();
+    try{ rec.start(); }
+    catch(e){ /* InvalidStateError لو شغال بالفعل */ }
+    recording=true; restarts=0;
+    startedAt=Date.now(); timerEl.textContent='00:00';
+    if(tick) clearInterval(tick);
+    tick=setInterval(function(){ timerEl.textContent=fmt(Date.now()-startedAt); },250);
+    uiOn();
+  }
+
+  btn.addEventListener('click',function(){ recording?stopRec():startRec(); });
+
+  copyBtn.addEventListener('click',function(){
+    var text=(finalText+' '+(interimText||'')).trim();
+    if(!text){ flash('مفيش نص'); return; }
+    function ok(){ flash('اتنسخ'); }
+    function fb(){
+      var ta=document.createElement('textarea');
+      ta.value=text; ta.style.position='fixed'; ta.style.top='-1000px';
+      document.body.appendChild(ta); ta.select();
+      try{ document.execCommand('copy'); ok(); }catch(e){ flash('حدد النص بصباعك'); }
+      document.body.removeChild(ta);
+    }
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(text).then(ok,fb);
+    } else { fb(); }
+  });
+
+  function flash(label){
+    var old=copyBtn.textContent;
+    copyBtn.textContent=label;
+    setTimeout(function(){ copyBtn.textContent=old; },1200);
+  }
+
+  clearBtn.addEventListener('click',function(){
+    if(!finalText && !interimText) return;
+    finalText=''; interimText=''; startedAt=recording?Date.now():0;
+    if(!recording){ timerEl.textContent='00:00'; stateTxt.textContent='جاهز للتسجيل'; }
+    render();
+  });
+
+  if(!SR){
+    btn.disabled=true;
+    stateTxt.textContent='مش مدعوم في المتصفح ده';
+    showErr('افتح الصفحة على كروم','التسجيل والتفريغ العربي بيشتغلوا على كروم (كمبيوتر أو أندرويد). المتصفح الحالي مش بيدعمهم.');
+  }
+})();
+</script>
+</body>
+</html>
