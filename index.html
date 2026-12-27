@@ -19,13 +19,13 @@ main{padding:12px;display:flex;flex-direction:column;gap:10px;flex:1 1 auto}
 .card{background:#fff;border:1px solid #D5DEE7}
 .card>h2{font-size:11.5px;font-weight:700;color:#0E4069;padding:10px 12px;border-bottom:1px solid #D5DEE7;background:#F7F9FC;display:flex;align-items:center;gap:7px}
 .card>h2::before{content:'';width:3px;height:13px;background:#FBAC27;display:inline-block;flex:none}
+.card>h2 .tag{margin-right:auto;font-size:9px;font-weight:700;color:#647A90;border:1px solid #C3D0DB;padding:2px 7px;direction:ltr}
 .body{padding:12px}
-.btn{font-family:inherit;font-size:15px;font-weight:700;border:1px solid #C3D0DB;background:#fff;color:#0E4069;width:100%;padding:16px 12px;cursor:pointer;text-align:center;border-radius:0;-webkit-tap-highlight-color:transparent}
+.btn{font-family:inherit;font-size:15px;font-weight:700;border:1px solid #C3D0DB;background:#fff;color:#0E4069;width:100%;padding:16px 12px;cursor:pointer;text-align:center;border-radius:0;-webkit-tap-highlight-color:transparent;display:block;text-decoration:none}
 .btn:active{transform:translateY(1px)}
 .btn.primary{background:#FBAC27;border-color:#E09A18;color:#2A1B00;font-size:16px}
 .btn.stop{background:#B3261E;border-color:#8C231B;color:#fff;font-size:16px}
-.btn.small{padding:10px 12px;font-size:12px;font-weight:700}
-.btn[disabled]{opacity:.5;cursor:default}
+.btn.small{padding:11px 12px;font-size:12.5px;font-weight:700}
 .meta{display:flex;align-items:center;gap:8px;margin-top:12px;font-size:11.5px;color:#647A90}
 .meta .timer{margin-right:auto;font-size:22px;font-weight:700;color:#0E4069;direction:ltr;font-variant-numeric:tabular-nums;letter-spacing:.04em}
 .dot{width:9px;height:9px;border-radius:50%;background:#B7C4CF;flex:none}
@@ -39,12 +39,24 @@ main{padding:12px;display:flex;flex-direction:column;gap:10px;flex:1 1 auto}
 .alert b{display:block;font-size:12.5px;margin-bottom:3px;color:#7A231A}
 .alert .ic{flex:none;width:16px;height:16px;margin-top:2px}
 .alert[hidden]{display:none}
-.transcript{min-height:132px;font-size:15px;line-height:2.15;color:#101C28;word-break:break-word}
-.transcript .final{font-weight:700}
-.transcript .interim{color:#8A9AAA}
-.transcript .ph{color:#647A90;font-size:12.5px;line-height:2}
-.ops{display:flex;gap:8px;margin-top:12px}
-.ops .btn{flex:1}
+.audio{width:100%;height:42px;display:block}
+.finfo{font-size:11px;color:#647A90;margin-top:9px;direction:ltr;text-align:right}
+.ops{display:flex;gap:8px;margin-top:11px}
+.ops .btn{flex:1;padding:11px 5px;font-size:11.5px;white-space:nowrap}
+.upstatus{font-size:11px;line-height:1.85;margin-top:10px;padding:7px 10px;border:1px solid #F0DCAE;background:#FFF8E9;color:#8A5B12}
+.upstatus.ok{border-color:#B9DEC9;background:#EDF7F1;color:#1B7A4A}
+.upstatus.err{border-color:#E3B4AE;background:#FDECEA;color:#8E2B20}
+.upstatus[hidden]{display:none}
+.btn.gold{background:#FBAC27;border-color:#E09A18;color:#2A1B00;font-size:14px;margin-top:11px}
+.btn[disabled]{opacity:.55;cursor:default}
+.row{display:flex;align-items:center;gap:8px;padding:10px 0;border-bottom:1px solid #E7EDF2}
+.row:last-child{border-bottom:0;padding-bottom:2px}
+.rowmain{flex:1 1 auto;min-width:0}
+.rowmain b{display:block;font-size:12px;color:#0E4069}
+.rowmain span{display:block;font-size:10.5px;color:#647A90;direction:ltr;text-align:right;margin-top:2px}
+.mini{flex:none;font-family:inherit;font-size:11px;font-weight:700;border:1px solid #C3D0DB;background:#fff;color:#0E4069;padding:8px 11px;text-decoration:none;cursor:pointer;border-radius:0;-webkit-tap-highlight-color:transparent}
+.mini.del{color:#8E2B20;border-color:#E3B4AE}
+.pendnote{font-size:10px;color:#647A90;line-height:1.8;padding:0 12px 11px}
 footer{text-align:center;font-size:10px;color:#8A9AAA;padding:6px 12px calc(16px + env(safe-area-inset-bottom))}
 .hint{font-size:10.5px;color:#647A90;line-height:1.9;margin-top:10px;text-align:center}
 </style>
@@ -58,7 +70,7 @@ footer{text-align:center;font-size:10px;color:#8A9AAA;padding:6px 12px calc(16px
 
   <main>
     <section class="card">
-      <h2>التسجيل</h2>
+      <h2>التسجيل<span class="tag">على الجهاز</span></h2>
       <div class="body">
         <button id="btn" class="btn primary" type="button">ابدأ التسجيل</button>
         <div class="meta">
@@ -71,7 +83,7 @@ footer{text-align:center;font-size:10px;color:#8A9AAA;padding:6px 12px calc(16px
           <i style="height:18px;animation-delay:80ms"></i><i style="height:26px;animation-delay:200ms"></i><i style="height:20px;animation-delay:320ms"></i>
           <i style="height:24px;animation-delay:160ms"></i><i style="height:16px;animation-delay:40ms"></i><i style="height:28px;animation-delay:280ms"></i>
         </div>
-        <div class="hint">اتكلم عادي بالعامية — الكلام بيتكتب لوحده تحت.</div>
+        <div class="hint">بيتسجل على الجهاز نفسه — مش محتاج نت وقت التسجيل.</div>
       </div>
     </section>
 
@@ -80,15 +92,25 @@ footer{text-align:center;font-size:10px;color:#8A9AAA;padding:6px 12px calc(16px
       <div><b id="errTitle">الميكروفون مقفول</b><span id="errTxt"></span></div>
     </div>
 
-    <section class="card">
-      <h2>النص</h2>
+    <section id="audioCard" class="card" hidden>
+      <h2>الصوت المسجل</h2>
       <div class="body">
-        <div id="tr" class="transcript"><span class="ph">لسه مفيش كلام — اضغط «ابدأ التسجيل» واتكلم عادي.</span></div>
+        <audio id="audio" class="audio" controls preload="metadata"></audio>
+        <div id="finfo" class="finfo"></div>
+        <button id="upBtn" class="btn gold" type="button">ارفع التسجيل</button>
+        <div id="upStatus" class="upstatus" hidden></div>
         <div class="ops">
-          <button id="copy" class="btn small" type="button">نسخ</button>
-          <button id="clear" class="btn small" type="button">مسح</button>
+          <button id="reBtn" class="btn small" type="button">سجل تاني</button>
+          <a id="dl" class="btn small" download>نزّل التسجيل</a>
+          <button id="clearAudio" class="btn small" type="button">مسح</button>
         </div>
       </div>
+    </section>
+
+    <section id="pendCard" class="card" hidden>
+      <h2>تسجيلات مستنية الرفع<span class="tag" id="pendCount">0</span></h2>
+      <div class="body" id="pendList"></div>
+      <div class="pendnote">محفوظة على الجهاز — مش هتضيع لو الصفحة اتقفلت أو النت فصل.</div>
     </section>
   </main>
 
@@ -97,146 +119,308 @@ footer{text-align:center;font-size:10px;color:#8A9AAA;padding:6px 12px calc(16px
 
 <script>
 (function(){
-  var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  /* ====== لينك الرفع: سيبه فاضي لحد ما نبني صفحة Apps Script ====== */
+  var UPLOAD_URL = '';
+
   var btn=document.getElementById('btn'), timerEl=document.getElementById('timer'),
       dot=document.getElementById('dot'), stateTxt=document.getElementById('stateTxt'),
-      wave=document.getElementById('wave'), tr=document.getElementById('tr'),
-      errBox=document.getElementById('err'), errTitle=document.getElementById('errTitle'),
-      errTxt=document.getElementById('errTxt'), copyBtn=document.getElementById('copy'),
-      clearBtn=document.getElementById('clear');
+      wave=document.getElementById('wave'), errBox=document.getElementById('err'),
+      errTitle=document.getElementById('errTitle'), errTxt=document.getElementById('errTxt'),
+      audioCard=document.getElementById('audioCard'), audioEl=document.getElementById('audio'),
+      finfo=document.getElementById('finfo'), dl=document.getElementById('dl'),
+      clearAudioBtn=document.getElementById('clearAudio'),
+      upBtn=document.getElementById('upBtn'), upStatus=document.getElementById('upStatus'),
+      reBtn=document.getElementById('reBtn'),
+      pendCard=document.getElementById('pendCard'), pendList=document.getElementById('pendList'),
+      pendCount=document.getElementById('pendCount');
 
-  var rec=null, recording=false, finalText='', interimText='', startedAt=0, tick=null, restarts=0;
+  var recorder=null, stream=null, chunks=[], lastBlob=null, lastUrl=null, currentId=null,
+      recording=false, startedAt=0, tick=null, sessionMime='audio/webm', sessionSecs=0;
 
-  function esc(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
-  function fmt(ms){var s=Math.floor(ms/1000),m=Math.floor(s/60),x=s%60;
-    return (m<10?'0':'')+m+':'+(x<10?'0':'')+x;}
-  function render(){
-    var h='';
-    if(finalText) h+='<span class="final">'+esc(finalText)+'</span>';
-    if(interimText) h+=' <span class="interim">'+esc(interimText)+'</span>';
-    if(!h) h='<span class="ph">لسه مفيش كلام — اضغط «ابدأ التسجيل» واتكلم عادي.</span>';
-    tr.innerHTML=h;
+  var rowUrls=[];
+
+  function pad(n){return (n<10?'0':'')+n;}
+  function fmt(ms){var s=Math.floor(ms/1000);return pad(Math.floor(s/60))+':'+pad(s%60);}
+  function fmtSecs(s){return pad(Math.floor(s/60))+':'+pad(s%60);}
+  function sizeKb(b){return b<1024?b+' B':Math.round(b/1024)+' KB';}
+  function stamp(){var d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())+'-'+pad(d.getHours())+pad(d.getMinutes());}
+  function whenAr(iso){
+    var d=new Date(iso);
+    var h=d.getHours(), ap=h<12?'ص':'م', h12=h%12; if(h12===0)h12=12;
+    return pad(d.getDate())+'/'+pad(d.getMonth()+1)+' · '+h12+':'+pad(d.getMinutes())+' '+ap;
   }
-  function showErr(title,msg){
-    errTitle.textContent=title; errTxt.textContent=msg; errBox.hidden=false;
-  }
-  function hideErr(){ errBox.hidden=true; }
+  function extFor(m){return /mp4|m4a|aac/.test(m)?'m4a':'webm';}
 
+  function showErr(t,m){errTitle.textContent=t;errTxt.textContent=m;errBox.hidden=false;}
+  function hideErr(){errBox.hidden=true;}
   function uiOn(){
-    btn.textContent='إيقاف التسجيل'; btn.classList.remove('primary'); btn.classList.add('stop');
-    dot.classList.add('on'); wave.classList.add('on');
-    stateTxt.textContent='بيسمع… اتكلم';
+    btn.textContent='إيقاف التسجيل';btn.classList.remove('primary');btn.classList.add('stop');
+    dot.classList.add('on');wave.classList.add('on');stateTxt.textContent='بيسجل… اتكلم';
   }
   function uiOff(){
-    btn.textContent='ابدأ التسجيل'; btn.classList.remove('stop'); btn.classList.add('primary');
-    dot.classList.remove('on'); wave.classList.remove('on');
-    stateTxt.textContent = finalText ? 'واقف — النص جاهز' : 'واقف';
+    btn.textContent='ابدأ التسجيل';btn.classList.remove('stop');btn.classList.add('primary');
+    dot.classList.remove('on');wave.classList.remove('on');
+    stateTxt.textContent = lastBlob ? 'التسجيل جاهز' : 'واقف';
+  }
+
+  function pickMime(){
+    if(!window.MediaRecorder||!MediaRecorder.isTypeSupported) return '';
+    var list=['audio/webm;codecs=opus','audio/webm','audio/ogg;codecs=opus','audio/mp4'];
+    for(var i=0;i<list.length;i++){ if(MediaRecorder.isTypeSupported(list[i])) return list[i]; }
+    return '';
+  }
+
+  /* ================= IndexedDB: التسجيلات المحفوظة على الجهاز ================= */
+  var DB='zoser-audio', VER=1, STORE='rec';
+
+  function idb(){
+    return new Promise(function(res,rej){
+      if(!window.indexedDB){ rej(new Error('no-idb')); return; }
+      var r=indexedDB.open(DB,VER);
+      r.onupgradeneeded=function(){
+        var db=r.result;
+        if(!db.objectStoreNames.contains(STORE)) db.createObjectStore(STORE,{keyPath:'id',autoIncrement:true});
+      };
+      r.onsuccess=function(){ res(r.result); };
+      r.onerror=function(){ rej(r.error); };
+    });
+  }
+  function dbAdd(rec){
+    return idb().then(function(db){
+      return new Promise(function(res,rej){
+        var tx=db.transaction(STORE,'readwrite'), q=tx.objectStore(STORE).add(rec);
+        q.onsuccess=function(){ res(q.result); };
+        q.onerror=function(){ rej(q.error); };
+      });
+    });
+  }
+  function dbAll(){
+    return idb().then(function(db){
+      return new Promise(function(res,rej){
+        var tx=db.transaction(STORE,'readonly'), q=tx.objectStore(STORE).getAll();
+        q.onsuccess=function(){ res(q.result||[]); };
+        q.onerror=function(){ rej(q.error); };
+      });
+    });
+  }
+  function dbDel(id){
+    return idb().then(function(db){
+      return new Promise(function(res,rej){
+        var tx=db.transaction(STORE,'readwrite'), q=tx.objectStore(STORE).delete(id);
+        q.onsuccess=function(){ res(true); };
+        q.onerror=function(){ rej(q.error); };
+      });
+    });
+  }
+
+  function clearRowUrls(){
+    rowUrls.forEach(function(u){ try{URL.revokeObjectURL(u);}catch(e){} });
+    rowUrls=[];
+  }
+
+  function renderPending(list){
+    clearRowUrls();
+    pendCount.textContent=String(list.length);
+    if(!list.length){ pendCard.hidden=true; pendList.innerHTML=''; return; }
+    pendCard.hidden=false;
+    list.sort(function(a,b){ return (b.created||'').localeCompare(a.created||''); });
+    pendList.innerHTML='';
+    list.forEach(function(rec){
+      var url=URL.createObjectURL(rec.blob); rowUrls.push(url);
+      var ext=extFor(rec.mime||'');
+      var row=document.createElement('div'); row.className='row';
+      var main=document.createElement('div'); main.className='rowmain';
+      var b=document.createElement('b'); b.textContent=whenAr(rec.created);
+      var sp=document.createElement('span'); sp.textContent=fmtSecs(rec.secs||0)+'  ·  '+sizeKb(rec.size||rec.blob.size);
+      main.appendChild(b); main.appendChild(sp);
+      var a=document.createElement('a'); a.className='mini'; a.textContent='نزّل';
+      a.href=url; a.setAttribute('download','zoser-rec-'+stampOf(rec)+'.'+ext);
+      var del=document.createElement('button'); del.className='mini del'; del.type='button'; del.textContent='مسح';
+      del.addEventListener('click',function(){
+        dbDel(rec.id).then(function(){
+          if(currentId===rec.id){ clearPlayer(); }
+          refreshPending();
+        },function(){ /* مش قادر يمسح */ });
+      });
+      row.appendChild(main); row.appendChild(a); row.appendChild(del);
+      pendList.appendChild(row);
+    });
+  }
+  function stampOf(rec){
+    var d=new Date(rec.created);
+    return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())+'-'+pad(d.getHours())+pad(d.getMinutes());
+  }
+  function refreshPending(){
+    dbAll().then(renderPending,function(){ pendCard.hidden=true; });
+  }
+
+  function setStatus(msg,kind){
+    upStatus.hidden=false; upStatus.className='upstatus'+(kind?(' '+kind):'');
+    upStatus.textContent=msg;
+  }
+  function hideStatus(){ upStatus.hidden=true; }
+
+  function setPlayer(blob,secs,mime,id){
+    if(lastUrl){ URL.revokeObjectURL(lastUrl); }
+    lastBlob=blob; lastUrl=URL.createObjectURL(blob); currentId=(id===undefined?null:id);
+    audioEl.src=lastUrl;
+    dl.href=lastUrl;
+    dl.setAttribute('download','zoser-rec-'+stamp()+'.'+extFor(mime||''));
+    finfo.textContent=fmtSecs(secs||0)+'  ·  '+sizeKb(blob.size)+'  ·  '+extFor(mime||'');
+    audioCard.hidden=false;
+  }
+  function clearPlayer(){
+    if(lastUrl){ URL.revokeObjectURL(lastUrl); lastUrl=null; }
+    lastBlob=null; currentId=null;
+    audioEl.removeAttribute('src'); try{audioEl.load();}catch(e){}
+    dl.removeAttribute('href');
+    audioCard.hidden=true;
+    stateTxt.textContent = recording ? 'بيسجل… اتكلم' : 'جاهز للتسجيل';
+  }
+
+  /* ================= التسجيل ================= */
+  function startRec(){
+    if(recording) return;
+    hideErr();
+    if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia||!window.MediaRecorder){
+      showErr('التسجيل مش مدعوم في المتصفح ده','افتح الصفحة على كروم (كمبيوتر أو أندرويد) — المتصفح الحالي مش بيسجل صوت.');
+      return;
+    }
+    navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true}}).then(function(s){
+      stream=s;
+      var mime=pickMime();
+      try{ recorder = mime ? new MediaRecorder(s,{mimeType:mime}) : new MediaRecorder(s); }
+      catch(e){ recorder = new MediaRecorder(s); }
+      sessionMime = recorder.mimeType || mime || 'audio/webm';
+      chunks=[];
+      recorder.ondataavailable=function(ev){ if(ev.data&&ev.data.size) chunks.push(ev.data); };
+      recorder.onstop=finish;
+      try{ recorder.start(1000); }catch(e){ recorder.start(); }
+      recording=true; startedAt=Date.now(); timerEl.textContent='00:00';
+      if(tick) clearInterval(tick);
+      tick=setInterval(function(){ timerEl.textContent=fmt(Date.now()-startedAt); },250);
+      uiOn();
+    }).catch(function(err){
+      var n=(err&&err.name)||'';
+      if(n==='NotAllowedError'||n==='SecurityError'){
+        showErr('الميكروفون مقفول','المتصفح مش سامح للصفحة تستخدم الميكروفون. دوس على أيقونة القفل (أو الميكروفون) اللي جنب عنوان الصفحة، اختار «السماح»، وبعدين اضغط «ابدأ التسجيل» تاني.');
+      } else if(n==='NotFoundError'||n==='DevicesNotFoundError'){
+        showErr('مفيش ميكروفون','اتأكد إن فيه مايك متاح على الجهاز وجرب تاني.');
+      } else if(n==='NotReadableError'||n==='TrackStartError'){
+        showErr('الميكروفون مشغول','فيه تطبيق تاني بيستخدم الميكروفون. اقفله وجرب تاني.');
+      } else {
+        showErr('مش قادر يبدأ التسجيل','اقفل الصفحة وافتحها تاني، ولو كررت جرّب من كروم على الكمبيوتر.');
+      }
+    });
   }
 
   function stopRec(){
+    if(!recording) return;
     recording=false;
     if(tick){clearInterval(tick);tick=null;}
-    if(rec){try{rec.stop();}catch(e){}}
+    sessionSecs=Math.round((Date.now()-startedAt)/1000);
+    try{ if(recorder && recorder.state!=='inactive') recorder.stop(); }catch(e){}
+    if(stream){ stream.getTracks().forEach(function(t){t.stop();}); stream=null; }
     uiOff();
   }
 
-  function startRec(){
-    if(recording) return;
-    if(!SR){
-      showErr('المتصفح مش بيدعم التسجيل','افتح الصفحة على كروم — على الكمبيوتر أو أندرويد. المتصفح اللي معاك مش فيه تفريغ صوت عربي.');
+  function finish(){
+    var blob=new Blob(chunks,{type:sessionMime});
+    chunks=[];
+    if(!blob.size){
+      showErr('التسجيل فاضي','مفيش صوت اتسجل — اتأكد إن الميكروفون شغال وجرب تاني.');
       return;
     }
-    hideErr();
-    if(!rec){
-      rec=new SR();
-      rec.lang='ar-EG';
-      rec.continuous=true;
-      rec.interimResults=true;
-      rec.maxAlternatives=1;
-      rec.onresult=function(ev){
-        var i, live='';
-        for(i=ev.resultIndex;i<ev.results.length;i++){
-          var r=ev.results[i], txt=r[0]?r[0].transcript:'';
-          if(r.isFinal){ finalText=(finalText+' '+txt).replace(/\s+/g,' ').trim(); }
-          else { live+=txt; }
-        }
-        interimText=live;
-        render();
-      };
-      rec.onerror=function(ev){
-        var e=ev.error||'';
-        if(e==='not-allowed'||e==='service-not-allowed'){
-          stopRec();
-          showErr('الميكروفون مقفول','المتصفح مش سامح للصفحة تستخدم الميكروفون. دوس على أيقونة القفل (أو الميكروفون) اللي جنب عنوان الصفحة، اختار «السماح»، وبعدين اضغط «ابدأ التسجيل» تاني.');
-        } else if(e==='audio-capture'){
-          stopRec();
-          showErr('مفيش ميكروفون','اتأكد إن فيه مايك متاح ومش مستخدم في تطبيق تاني، وجرب تاني.');
-        } else if(e==='network'){
-          stopRec();
-          showErr('التفريغ محتاج إنترنت','النت واقف أو ضعيف. اتأكد من الاتصال وجرب تاني — الكلام اللي اتكتب محفوظ زي ما هو.');
-        } else if(e==='aborted'){
-          /* المستخدم وقف — مش خطأ */
-        } else if(e==='no-speech'){
-          /* مفيش كلام — سيبها تكمل */
-        } else {
-          stopRec();
-          showErr('حصلت مشكلة في التسجيل','اقفل الصفحة وافتحها تاني، ولو كررت جرّب من كروم على الكمبيوتر.');
-        }
-      };
-      rec.onend=function(){
-        if(recording && restarts<120){
-          restarts++;
-          setTimeout(function(){ if(recording){ try{rec.start();}catch(e){} } },350);
-        }
-      };
-    }
-    interimText='';
-    render();
-    try{ rec.start(); }
-    catch(e){ /* InvalidStateError لو شغال بالفعل */ }
-    recording=true; restarts=0;
-    startedAt=Date.now(); timerEl.textContent='00:00';
-    if(tick) clearInterval(tick);
-    tick=setInterval(function(){ timerEl.textContent=fmt(Date.now()-startedAt); },250);
-    uiOn();
+    setPlayer(blob,sessionSecs,sessionMime,null);
+    stateTxt.textContent='التسجيل جاهز';
+    setStatus('فيه تسجيل مستني الرفع — محفوظ على الجهاز.');
+    var rec={blob:blob,mime:sessionMime,secs:sessionSecs,size:blob.size,created:new Date().toISOString()};
+    dbAdd(rec).then(function(id){
+      currentId=id;
+      refreshPending();
+    },function(){ /* التخزين مش متاح — التسجيل موجود في الصفحة والنزيل شغال */ });
   }
 
   btn.addEventListener('click',function(){ recording?stopRec():startRec(); });
 
-  copyBtn.addEventListener('click',function(){
-    var text=(finalText+' '+(interimText||'')).trim();
-    if(!text){ flash('مفيش نص'); return; }
-    function ok(){ flash('اتنسخ'); }
-    function fb(){
-      var ta=document.createElement('textarea');
-      ta.value=text; ta.style.position='fixed'; ta.style.top='-1000px';
-      document.body.appendChild(ta); ta.select();
-      try{ document.execCommand('copy'); ok(); }catch(e){ flash('حدد النص بصباعك'); }
-      document.body.removeChild(ta);
+  clearAudioBtn.addEventListener('click',function(){
+    var id=currentId;
+    clearPlayer();
+    hideStatus();
+    if(id!==null){
+      dbDel(id).then(refreshPending,function(){});
     }
-    if(navigator.clipboard && navigator.clipboard.writeText){
-      navigator.clipboard.writeText(text).then(ok,fb);
-    } else { fb(); }
+    timerEl.textContent='00:00';
   });
 
-  function flash(label){
-    var old=copyBtn.textContent;
-    copyBtn.textContent=label;
-    setTimeout(function(){ copyBtn.textContent=old; },1200);
+  /* ================= الرفع ================= */
+  function fileName(){
+    var d=new Date();
+    return 'zoser-rec-'+d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())+'-'+pad(d.getHours())+pad(d.getMinutes())+'.'+extFor(sessionMime);
   }
 
-  clearBtn.addEventListener('click',function(){
-    if(!finalText && !interimText) return;
-    finalText=''; interimText=''; startedAt=recording?Date.now():0;
-    if(!recording){ timerEl.textContent='00:00'; stateTxt.textContent='جاهز للتسجيل'; }
-    render();
+  function upload(){
+    if(!lastBlob){ setStatus('مفيش تسجيل يترفع — سجل الأول.','err'); return; }
+    if(!UPLOAD_URL){
+      setStatus('الرفع لسه مش متوصل — الخطوة الجاية. التسجيل محفوظ على الجهاز ومش هيضيع.','');
+      return;
+    }
+    upBtn.disabled=true; var old=upBtn.textContent; upBtn.textContent='بيترفع…';
+    setStatus('بيرفع التسجيل…','');
+    var id=currentId;
+    getAudioBase64().then(function(b64){
+      return fetch(UPLOAD_URL,{
+        method:'POST',
+        headers:{'Content-Type':'text/plain;charset=utf-8'},
+        body:JSON.stringify({name:fileName(),mime:sessionMime,secs:sessionSecs,b64:b64})
+      });
+    }).then(function(r){ return r.json(); }).then(function(res){
+      if(!res || !res.ok) throw new Error((res&&res.error)||'upload-failed');
+      if(id!==null){ dbDel(id).then(refreshPending,function(){}); currentId=null; }
+      setStatus('اترفع التسجيل ✓','ok');
+    }).catch(function(){
+      setStatus('الرفع فشل — التسجيل محفوظ على الجهاز، جرّب تاني لما النت يرجع.','err');
+    }).then(function(){
+      upBtn.disabled=false; upBtn.textContent=old;
+    });
+  }
+  upBtn.addEventListener('click',upload);
+
+  /* سجل تاني: يمسح التسجيل الحالي ويبدأ تسجيل جديد على طول */
+  reBtn.addEventListener('click',function(){
+    if(recording) return;
+    var id=currentId;
+    clearPlayer(); hideStatus(); timerEl.textContent='00:00';
+    if(id!==null) dbDel(id).then(refreshPending,function(){});
+    startRec();
   });
 
-  if(!SR){
-    btn.disabled=true;
-    stateTxt.textContent='مش مدعوم في المتصفح ده';
-    showErr('افتح الصفحة على كروم','التسجيل والتفريغ العربي بيشتغلوا على كروم (كمبيوتر أو أندرويد). المتصفح الحالي مش بيدعمهم.');
+  /* ================= نقطة الربط للخطوة الجاية ================= */
+  function getAudioBase64(){
+    return new Promise(function(resolve,reject){
+      if(!lastBlob){ reject(new Error('no-audio')); return; }
+      var fr=new FileReader();
+      fr.onload=function(){
+        var s=String(fr.result), i=s.indexOf(',');
+        resolve(i>=0?s.slice(i+1):s);
+      };
+      fr.onerror=function(){ reject(fr.error||new Error('read-failed')); };
+      fr.readAsDataURL(lastBlob);
+    });
   }
+  window.getAudioBase64=getAudioBase64;
+
+  /* ================= أول تحميل: رجّع آخر تسجيل + اللستة ================= */
+  dbAll().then(function(list){
+    renderPending(list);
+    if(list.length){
+      list.sort(function(a,b){ return (b.created||'').localeCompare(a.created||''); });
+      var newest=list[0];
+      setPlayer(newest.blob,newest.secs,newest.mime,newest.id);
+      stateTxt.textContent='التسجيل جاهز';
+      setStatus('فيه تسجيل مستني الرفع — محفوظ على الجهاز.');
+    }
+  },function(){ pendCard.hidden=true; });
 })();
 </script>
 </body>
