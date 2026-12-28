@@ -4,73 +4,146 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0E4069">
-<title>Zoser — تسجيل التقرير بالصوت</title>
+<title>Zoser — صب اليوم وخطة الصب</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
-html,body{background:#EEF2F6}
+html,body{background:#E7ECF1}
 body{font-family:'Noto Kufi Arabic','Noto Sans Arabic',Tahoma,'Segoe UI',system-ui,sans-serif;direction:rtl;color:#101C28;-webkit-font-smoothing:antialiased;-webkit-text-size-adjust:100%}
-.app{max-width:430px;margin:0 auto;min-height:100vh;display:flex;flex-direction:column;background:#EEF2F6}
-header{background:#0E4069;color:#fff;padding:13px 14px 12px;border-bottom:3px solid #FBAC27;display:flex;align-items:center;justify-content:space-between;gap:10px}
-.brand .z{font-weight:700;letter-spacing:.14em;color:#FBAC27;font-size:17px;line-height:1;display:block}
-.brand .s{font-size:7.5px;letter-spacing:.18em;color:#BFD3E4;display:block;margin-top:4px}
-header .t{font-size:13px;font-weight:700;text-align:left}
-header .t small{display:block;font-size:9px;color:#BFD3E4;font-weight:400;margin-top:3px}
-main{padding:12px;display:flex;flex-direction:column;gap:10px;flex:1 1 auto}
+.app{max-width:430px;margin:0 auto;min-height:100vh;display:flex;flex-direction:column;background:#E7ECF1;position:relative}
+
+/* ===== الهيدر ===== */
+header{background:#0E4069;color:#fff;padding:11px 14px 0;border-bottom:3px solid #FBAC27}
+.hrow{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:26px}
+.logo{width:26px;height:26px;background:#FBAC27;color:#0E4069;font-weight:800;font-size:15px;display:flex;align-items:center;justify-content:center;flex:none;line-height:1}
+.st{font-size:10.5px;color:#FBAC27;font-weight:700}
+h1{font-size:22px;font-weight:800;letter-spacing:-.2px;margin:7px 0 3px}
+.hsub{font-size:11px;color:#BFD3E4;padding-bottom:11px}
+
+/* ===== عام ===== */
+main{flex:1 1 auto;padding:11px 11px 96px;display:flex;flex-direction:column;gap:10px}
 .card{background:#fff;border:1px solid #D5DEE7}
-.card>h2{font-size:11.5px;font-weight:700;color:#0E4069;padding:10px 12px;border-bottom:1px solid #D5DEE7;background:#F7F9FC;display:flex;align-items:center;gap:7px}
-.card>h2::before{content:'';width:3px;height:13px;background:#FBAC27;display:inline-block;flex:none}
-.card>h2 .tag{margin-right:auto;font-size:9px;font-weight:700;color:#647A90;border:1px solid #C3D0DB;padding:2px 7px;direction:ltr}
-.body{padding:12px}
-.btn{font-family:inherit;font-size:15px;font-weight:700;border:1px solid #C3D0DB;background:#fff;color:#0E4069;width:100%;padding:16px 12px;cursor:pointer;text-align:center;border-radius:0;-webkit-tap-highlight-color:transparent;display:block;text-decoration:none}
+.sec{display:flex;align-items:center;justify-content:space-between;padding:1px 1px 0}
+.sec .t{font-size:13px;font-weight:800;color:#0E4069;border-bottom:2px solid #FBAC27;padding-bottom:3px}
+.sec .n{font-size:11px;color:#647A90;font-weight:700}
+.btn{font-family:inherit;font-weight:800;border:1px solid #C3D0DB;background:#fff;color:#0E4069;width:100%;padding:14px 10px;cursor:pointer;border-radius:0;-webkit-tap-highlight-color:transparent;display:block;text-align:center;font-size:14px}
 .btn:active{transform:translateY(1px)}
-.btn.primary{background:#FBAC27;border-color:#E09A18;color:#2A1B00;font-size:16px}
-.btn.stop{background:#B3261E;border-color:#8C231B;color:#fff;font-size:16px}
-.btn.small{padding:11px 12px;font-size:12.5px;font-weight:700}
-.meta{display:flex;align-items:center;gap:8px;margin-top:12px;font-size:11.5px;color:#647A90}
-.meta .timer{margin-right:auto;font-size:22px;font-weight:700;color:#0E4069;direction:ltr;font-variant-numeric:tabular-nums;letter-spacing:.04em}
-.dot{width:9px;height:9px;border-radius:50%;background:#B7C4CF;flex:none}
-.dot.on{background:#B3261E;animation:pulse 1.5s infinite}
-@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(179,38,30,.45)}70%{box-shadow:0 0 0 9px rgba(179,38,30,0)}100%{box-shadow:0 0 0 0 rgba(179,38,30,0)}}
-.wave{display:none;align-items:flex-end;justify-content:center;gap:3px;height:30px;margin-top:10px;direction:ltr}
-.wave.on{display:flex}
-.wave i{display:block;width:4px;background:#FBAC27;transform-origin:bottom;animation:wv 900ms ease-in-out infinite}
-@keyframes wv{0%,100%{transform:scaleY(.45)}50%{transform:scaleY(1)}}
-.alert{border:1px solid #E3B4AE;background:#FDECEA;color:#8E2B20;font-size:12px;line-height:1.95;padding:11px 12px;display:flex;gap:9px}
-.alert b{display:block;font-size:12.5px;margin-bottom:3px;color:#7A231A}
-.alert .ic{flex:none;width:16px;height:16px;margin-top:2px}
-.alert[hidden]{display:none}
-.audio{width:100%;height:42px;display:block}
-.finfo{font-size:11px;color:#647A90;margin-top:9px;direction:ltr;text-align:right}
-.ops{display:flex;gap:8px;margin-top:11px}
-.ops .btn{flex:1;padding:11px 5px;font-size:11.5px;white-space:nowrap}
-.gate .inp{width:100%;font-family:inherit;font-size:24px;font-weight:700;letter-spacing:.34em;text-align:center;padding:15px 10px;border:1px solid #C3D0DB;background:#fff;color:#0E4069;border-radius:0;direction:ltr;-webkit-appearance:none}
+.btn.primary{background:#0E4069;border-color:#0E4069;color:#fff;font-size:15px}
+.btn.gold{background:#FBAC27;border-color:#E09A18;color:#2A1B00;font-size:15px}
+.btn.stop{background:#B3261E;border-color:#8C231B;color:#fff}
+.btn[disabled]{opacity:.6}
+
+/* ===== كارت الصبة ===== */
+.pcard{background:#fff;border:1px solid #D5DEE7;padding:9px}
+.phead{display:flex;align-items:flex-start;gap:8px;margin-bottom:8px}
+.num{width:21px;height:21px;background:#0E4069;color:#fff;font-size:11.5px;font-weight:800;display:flex;align-items:center;justify-content:center;flex:none}
+.cl{flex:1 1 auto;min-width:0}
+.cl b{display:block;font-size:14px;font-weight:800;color:#0E4069;line-height:1.4;word-break:break-word}
+.cl span{display:block;font-size:11px;color:#647A90;margin-top:2px}
+.del{flex:none;font-family:inherit;font-size:11px;font-weight:700;color:#8E2B20;background:#fff;border:1px solid #E3B4AE;padding:4px 8px;cursor:pointer;border-radius:0}
+.f{background:#F4F7FA;border:1px solid #DCE4EC;padding:6px 9px;margin-bottom:6px}
+.f:last-child{margin-bottom:0}
+.f label{display:block;font-size:9.5px;color:#647A90;margin-bottom:1px;font-weight:700}
+.f .v{font-size:13px;font-weight:800;color:#0E4069;line-height:1.5;word-break:break-word}
+.f input{width:100%;border:0;background:transparent;font-family:inherit;font-size:13px;font-weight:800;color:#0E4069;padding:1px 0;border-radius:0;-webkit-appearance:none}
+.f input:focus{outline:none}
+.f input::placeholder{color:#A6B6C4;font-weight:400}
+.f2{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.f2 .f{margin-bottom:6px}
+
+/* ===== حالة ===== */
+.badge{flex:none;font-size:10.5px;font-weight:800;padding:4px 8px;border:1px solid #C3D0DB;color:#647A90;background:#F4F7FA;display:flex;align-items:center;gap:4px}
+.badge.ok{background:#FBAC27;border-color:#E09A18;color:#2A1B00}
+.doneline{display:flex;align-items:center;gap:8px;margin-top:8px;flex-wrap:wrap}
+.doneline .ok{font-size:11px;font-weight:800;color:#1B7A4A;flex:1 1 auto}
+.play{font-family:inherit;font-size:11px;font-weight:800;color:#0E4069;background:#fff;border:1px solid #C3D0DB;padding:8px 10px;cursor:pointer;border-radius:0;white-space:nowrap}
+.play.on{background:#0E4069;color:#fff;border-color:#0E4069}
+.addrep{font-family:inherit;font-size:13.5px;font-weight:800;color:#fff;background:#0E4069;border:1px solid #0E4069;width:100%;padding:13px 10px;margin-top:9px;cursor:pointer;border-radius:0;display:flex;align-items:center;justify-content:center;gap:7px}
+.addrep:active{transform:translateY(1px)}
+.inline-audio{margin-top:8px;width:100%;height:40px;display:block}
+
+/* ===== ستاتس وفلتر ===== */
+.stats{background:#fff;border:1px solid #D5DEE7;display:grid;grid-template-columns:1fr 1fr 1fr}
+.stats>div{padding:10px 4px;text-align:center;border-left:1px solid #E7EDF2}
+.stats>div:last-child{border-left:0}
+.stats b{display:block;font-size:17px;font-weight:800;color:#0E4069;line-height:1.3}
+.stats span{display:block;font-size:9.5px;color:#647A90;margin-top:2px}
+.chips{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.chip{font-family:inherit;font-size:11px;font-weight:800;padding:7px 10px;border:1px solid #C3D0DB;background:#fff;color:#647A90;cursor:pointer;border-radius:0}
+.chip.on{background:#0E4069;border-color:#0E4069;color:#fff}
+.chips .sort{margin-right:auto;font-size:10px;color:#647A90}
+.hint{font-size:10.5px;color:#647A90;text-align:center;line-height:1.9;padding:2px 4px 0}
+
+/* ===== فاضي ===== */
+.empty{background:#fff;border:1px dashed #C3D0DB;padding:22px 16px;text-align:center}
+.empty b{display:block;font-size:13px;color:#0E4069;font-weight:800;margin-bottom:6px}
+.empty span{display:block;font-size:11px;color:#647A90;line-height:1.9}
+
+/* ===== الشريط السفلي ===== */
+.tabs{position:fixed;bottom:0;left:0;right:0;max-width:430px;margin:0 auto;background:#fff;border-top:1px solid #D5DEE7;display:flex;padding-bottom:env(safe-area-inset-bottom);z-index:20}
+.tabs button{flex:1;font-family:inherit;font-size:12px;font-weight:800;color:#647A90;background:#fff;border:0;border-top:3px solid transparent;padding:9px 4px 10px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:4px;-webkit-tap-highlight-color:transparent}
+.tabs button.on{color:#0E4069;border-top-color:#FBAC27}
+.tabs svg{width:19px;height:19px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+
+/* ===== بوابة الكود ===== */
+.gate .inp{width:100%;font-family:inherit;font-size:24px;font-weight:800;letter-spacing:.34em;text-align:center;padding:15px 10px;border:1px solid #C3D0DB;background:#fff;color:#0E4069;border-radius:0;direction:ltr;-webkit-appearance:none}
 .gate .inp:focus{outline:none;border-color:#0E4069}
 .gate .lbl{display:block;font-size:11.5px;color:#647A90;margin-bottom:9px;text-align:center}
 .gate .msg{font-size:11.5px;line-height:1.85;margin-top:10px;padding:8px 10px;border:1px solid #E3B4AE;background:#FDECEA;color:#8E2B20;text-align:center}
 .gate .msg[hidden]{display:none}
-.upstatus{font-size:11px;line-height:1.85;margin-top:10px;padding:7px 10px;border:1px solid #F0DCAE;background:#FFF8E9;color:#8A5B12}
+.card>h2{font-size:12px;font-weight:800;color:#0E4069;padding:10px 12px;border-bottom:1px solid #D5DEE7;background:#F7F9FC;display:flex;align-items:center;gap:7px}
+.card>h2::before{content:'';width:3px;height:13px;background:#FBAC27;display:inline-block;flex:none}
+.body{padding:12px}
+
+/* ===== شيت التسجيل ===== */
+.sheetwrap{position:fixed;inset:0;z-index:40;display:flex;align-items:flex-end;justify-content:center}
+.sheetwrap[hidden]{display:none}
+.sheetbg{position:absolute;inset:0;background:rgba(9,22,35,.45)}
+.sheet{position:relative;width:100%;max-width:430px;background:#fff;border-top:3px solid #FBAC27;padding:13px 13px calc(13px + env(safe-area-inset-bottom));max-height:92vh;overflow:auto}
+.shead{display:flex;align-items:center;gap:8px;margin-bottom:2px}
+.shead b{font-size:14px;font-weight:800;color:#0E4069;flex:1 1 auto}
+.x{font-family:inherit;font-size:18px;line-height:1;color:#647A90;background:#fff;border:1px solid #C3D0DB;width:30px;height:30px;cursor:pointer;border-radius:0;flex:none}
+.ssub{font-size:11px;color:#647A90;margin-bottom:11px;line-height:1.7}
+.recbtn{width:78px;height:78px;border-radius:50%;border:2px solid #0E4069;background:#0E4069;color:#fff;margin:4px auto 0;display:flex;align-items:center;justify-content:center;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.recbtn.on{background:#B3261E;border-color:#B3261E}
+.recbtn svg{width:32px;height:32px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.timer{text-align:center;font-size:22px;font-weight:800;color:#0E4069;direction:ltr;font-variant-numeric:tabular-nums;margin:7px 0 2px}
+.stateTxt{text-align:center;font-size:11px;color:#647A90}
+.wave{display:none;align-items:flex-end;justify-content:center;gap:3px;height:26px;margin:8px 0 2px;direction:ltr}
+.wave.on{display:flex}
+.wave i{display:block;width:4px;background:#FBAC27;transform-origin:bottom;animation:wv 900ms ease-in-out infinite}
+@keyframes wv{0%,100%{transform:scaleY(.45)}50%{transform:scaleY(1)}}
+.audio{width:100%;height:42px;display:block;margin-top:9px}
+.finfo{font-size:10.5px;color:#647A90;margin-top:6px;direction:ltr;text-align:right}
+.upstatus{font-size:11px;line-height:1.85;margin-top:9px;padding:7px 10px;border:1px solid #F0DCAE;background:#FFF8E9;color:#8A5B12}
 .upstatus.ok{border-color:#B9DEC9;background:#EDF7F1;color:#1B7A4A}
 .upstatus.err{border-color:#E3B4AE;background:#FDECEA;color:#8E2B20}
 .upstatus[hidden]{display:none}
-.btn.gold{background:#FBAC27;border-color:#E09A18;color:#2A1B00;font-size:14px;margin-top:11px}
-.btn[disabled]{opacity:.55;cursor:default}
-.row{display:flex;align-items:center;gap:8px;padding:10px 0;border-bottom:1px solid #E7EDF2}
-.row:last-child{border-bottom:0;padding-bottom:2px}
+.ops{display:flex;gap:7px;margin-top:9px}
+.ops .btn{flex:1;padding:11px 5px;font-size:11.5px}
+.alert{border:1px solid #E3B4AE;background:#FDECEA;color:#8E2B20;font-size:11.5px;line-height:1.9;padding:10px 11px;margin-top:10px}
+.alert[hidden]{display:none}
+.pendlist{margin-top:12px;border-top:1px solid #E7EDF2;padding-top:8px}
+.pendlist .h{font-size:10.5px;font-weight:800;color:#647A90;margin-bottom:5px}
+.row{display:flex;align-items:center;gap:7px;padding:7px 0;border-bottom:1px solid #EEF2F6}
+.row:last-child{border-bottom:0}
 .rowmain{flex:1 1 auto;min-width:0}
-.rowmain b{display:block;font-size:12px;color:#0E4069}
-.rowmain span{display:block;font-size:10.5px;color:#647A90;direction:ltr;text-align:right;margin-top:2px}
-.mini{flex:none;font-family:inherit;font-size:11px;font-weight:700;border:1px solid #C3D0DB;background:#fff;color:#0E4069;padding:8px 11px;text-decoration:none;cursor:pointer;border-radius:0;-webkit-tap-highlight-color:transparent}
+.rowmain b{display:block;font-size:11px;color:#0E4069}
+.rowmain span{display:block;font-size:10px;color:#647A90;direction:ltr;text-align:right;margin-top:1px}
+.mini{flex:none;font-family:inherit;font-size:10.5px;font-weight:700;border:1px solid #C3D0DB;background:#fff;color:#0E4069;padding:6px 9px;cursor:pointer;border-radius:0;text-decoration:none}
 .mini.del{color:#8E2B20;border-color:#E3B4AE}
-.pendnote{font-size:10px;color:#647A90;line-height:1.8;padding:0 12px 11px}
-footer{text-align:center;font-size:10px;color:#8A9AAA;padding:6px 12px calc(16px + env(safe-area-inset-bottom))}
-.hint{font-size:10.5px;color:#647A90;line-height:1.9;margin-top:10px;text-align:center}
+.toast{position:fixed;bottom:86px;left:50%;transform:translateX(-50%);background:#0E4069;color:#fff;font-size:12px;font-weight:700;padding:10px 16px;z-index:50;border-right:3px solid #FBAC27;max-width:90%;text-align:center}
+.toast[hidden]{display:none}
 </style>
 </head>
 <body>
 <div class="app">
   <header>
-    <div class="brand"><span class="z">ZOSER</span><span class="s">READY MIX CONCRETE</span></div>
-    <div class="t">تسجيل التقرير بالصوت<small id="hdrSub">نسخة تجربة — من المتصفح</small></div>
+    <div class="hrow">
+      <span class="st" id="hdrStation">—</span>
+      <span class="logo">Z</span>
+    </div>
+    <h1 id="hdrTitle">صب اليوم</h1>
+    <div class="hsub" id="hdrSub">—</div>
   </header>
 
   <main>
@@ -84,361 +157,148 @@ footer{text-align:center;font-size:10px;color:#8A9AAA;padding:6px 12px calc(16px
       </div>
     </section>
 
-    <div id="main" hidden>
-    <section class="card">
-      <h2>التسجيل<span class="tag">على الجهاز</span></h2>
-      <div class="body">
-        <button id="btn" class="btn primary" type="button">ابدأ التسجيل</button>
-        <div class="meta">
-          <span id="dot" class="dot"></span>
-          <span id="stateTxt">جاهز للتسجيل</span>
-          <span id="timer" class="timer">00:00</span>
-        </div>
-        <div id="wave" class="wave" aria-hidden="true">
-          <i style="height:14px;animation-delay:0ms"></i><i style="height:22px;animation-delay:120ms"></i><i style="height:28px;animation-delay:240ms"></i>
-          <i style="height:18px;animation-delay:80ms"></i><i style="height:26px;animation-delay:200ms"></i><i style="height:20px;animation-delay:320ms"></i>
-          <i style="height:24px;animation-delay:160ms"></i><i style="height:16px;animation-delay:40ms"></i><i style="height:28px;animation-delay:280ms"></i>
-        </div>
-        <div class="hint">بيتسجل على الجهاز نفسه — مش محتاج نت وقت التسجيل.</div>
-      </div>
-    </section>
+    <div id="screens" hidden>
+      <section id="scrToday" style="display:none">
+        <div class="stats" id="stats"></div>
+        <div class="chips" id="chips" style="margin:10px 0"></div>
+        <div id="todayList" style="display:flex;flex-direction:column;gap:9px"></div>
+        <div class="hint" id="todayHint">التقرير صوتي: دوس «أضف التقرير» واتكلم</div>
+      </section>
 
-    <div id="err" class="alert" hidden>
-      <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="#8E2B20" stroke-width="2" stroke-linecap="round"><path d="M12 3l9 17H3z"/><path d="M12 10v4"/><path d="M12 17.2v.4"/></svg>
-      <div><b id="errTitle">الميكروفون مقفول</b><span id="errTxt"></span></div>
-    </div>
-
-    <section id="audioCard" class="card" hidden>
-      <h2>الصوت المسجل</h2>
-      <div class="body">
-        <audio id="audio" class="audio" controls preload="metadata"></audio>
-        <div id="finfo" class="finfo"></div>
-        <button id="upBtn" class="btn gold" type="button">ارفع التسجيل</button>
-        <div id="upStatus" class="upstatus" hidden></div>
-        <div class="ops">
-          <button id="reBtn" class="btn small" type="button">سجل تاني</button>
-          <button id="clearAudio" class="btn small" type="button">مسح</button>
+      <section id="scrPlan" style="display:none">
+        <div class="sec" style="margin-bottom:9px"><span class="t">صب الغد</span><span class="n" id="planCount">0 صبات</span></div>
+        <div id="planList" style="display:flex;flex-direction:column;gap:9px"></div>
+        <button id="addPour" class="btn" type="button" style="margin-top:9px;border-style:dashed">+ إضافة صبة</button>
+        <div class="hint" style="margin-top:6px">أو اكتب بيانات أول صبة وانسخها</div>
+        <div style="margin-top:11px">
+          <button id="savePlan" class="btn primary" type="button">✓ حفظ خطة الصب</button>
+          <div class="sec" style="margin-top:7px">
+            <span class="n" id="planFootStation">—</span>
+            <span class="n" id="planFootSum">0 صبات · 0 م³</span>
+          </div>
         </div>
-      </div>
-    </section>
-
-    <section id="pendCard" class="card" hidden>
-      <h2>تسجيلات مستنية الرفع<span class="tag" id="pendCount">0</span></h2>
-      <div class="body" id="pendList"></div>
-      <div class="pendnote">محفوظة على الجهاز — مش هتضيع لو الصفحة اتقفلت أو النت فصل.</div>
-    </section>
+      </section>
     </div>
   </main>
 
-  <footer>نسخة تجربة — Zoser RMC</footer>
+  <nav class="tabs" id="tabs" hidden>
+    <button type="button" data-tab="today" class="on">
+      <svg viewBox="0 0 24 24"><path d="M3 8l9-5 9 5v9l-9 5-9-5z"/><path d="M3 8l9 5 9-5"/><path d="M12 13v9"/></svg>
+      صب اليوم
+    </button>
+    <button type="button" data-tab="plan">
+      <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="17"/><path d="M8 2v4M16 2v4M3 9h18"/><path d="M12 12v6M9 15h6"/></svg>
+      خطة الصب
+    </button>
+  </nav>
 </div>
+
+<div id="sheet" class="sheetwrap" hidden>
+  <div class="sheetbg" id="sheetBg"></div>
+  <div class="sheet">
+    <div class="shead"><b id="shTitle">تقرير الصبة</b><button class="x" id="shClose" type="button">×</button></div>
+    <div class="ssub" id="shSub"></div>
+
+    <button id="recBtn" class="recbtn" type="button">
+      <svg id="recIcon" viewBox="0 0 24 24"><path d="M12 3a3 3 0 0 1 3 3v6a3 3 0 0 1-6 0V6a3 3 0 0 1 3-3z"/><path d="M5 11a7 7 0 0 0 14 0"/><path d="M12 18v3"/><path d="M8.5 21h7"/></svg>
+    </button>
+    <div class="timer" id="recTime">00:00</div>
+    <div class="stateTxt" id="recState">دوس على الميكروفون واتكلم</div>
+    <div id="wave" class="wave" aria-hidden="true">
+      <i style="height:12px;animation-delay:0ms"></i><i style="height:20px;animation-delay:120ms"></i><i style="height:26px;animation-delay:240ms"></i>
+      <i style="height:16px;animation-delay:80ms"></i><i style="height:24px;animation-delay:200ms"></i><i style="height:18px;animation-delay:320ms"></i>
+      <i style="height:22px;animation-delay:160ms"></i><i style="height:14px;animation-delay:40ms"></i><i style="height:26px;animation-delay:280ms"></i>
+    </div>
+
+    <div id="err" class="alert" hidden></div>
+
+    <div id="audioBox" hidden>
+      <audio id="audio" class="audio" controls preload="metadata"></audio>
+      <div id="finfo" class="finfo"></div>
+      <button id="upBtn" class="btn gold" type="button" style="margin-top:9px">ارفع التسجيل</button>
+      <div id="upStatus" class="upstatus" hidden></div>
+      <div class="ops">
+        <button id="reBtn" class="btn" type="button">سجل تاني</button>
+        <button id="clrBtn" class="btn" type="button">مسح</button>
+      </div>
+    </div>
+
+    <div id="pendBox" class="pendlist" hidden>
+      <div class="h">تسجيلات مستنية الرفع</div>
+      <div id="pendList"></div>
+    </div>
+  </div>
+</div>
+
+<div id="toast" class="toast" hidden></div>
 
 <script>
 (function(){
-  /* ====== لينك الرفع: بيتحط هنا لما يبقى جاهز ====== */
+  /* ====== لينك الرفع: نفس لينك الويب أب ====== */
   var UPLOAD_URL = 'https://script.google.com/macros/s/AKfycbzEX2Mgow10tAV5uqEI6iTDx0jI6Sbj5BKBb0mP2DccK8Tw3J5mRsE-2rrLU4mgtQjvww/exec';
 
-  /* المحطة بتيجي من لينك الصفحة: ?st=اسم المحطة */
-  var STATION = (function(){
-    try{
-      var m=/[?&]st=([^&]*)/.exec(location.search||'');
-      return m ? decodeURIComponent(m[1].replace(/\+/g,' ')).trim() : '';
-    }catch(e){ return ''; }
-  })();
+  var LS_CODE='zoser_code', LS_STATION='zoser_station';
 
-  var btn=document.getElementById('btn'), timerEl=document.getElementById('timer'),
-      dot=document.getElementById('dot'), stateTxt=document.getElementById('stateTxt'),
-      wave=document.getElementById('wave'), errBox=document.getElementById('err'),
-      errTitle=document.getElementById('errTitle'), errTxt=document.getElementById('errTxt'),
-      audioCard=document.getElementById('audioCard'), audioEl=document.getElementById('audio'),
-      finfo=document.getElementById('finfo'),
-      clearAudioBtn=document.getElementById('clearAudio'),
-      upBtn=document.getElementById('upBtn'), upStatus=document.getElementById('upStatus'),
-      reBtn=document.getElementById('reBtn'),
-      gate=document.getElementById('gate'), mainEl=document.getElementById('main'),
+  var hdrStation=document.getElementById('hdrStation'), hdrTitle=document.getElementById('hdrTitle'),
+      hdrSub=document.getElementById('hdrSub'),
+      gate=document.getElementById('gate'), screens=document.getElementById('screens'),
+      tabs=document.getElementById('tabs'),
+      scrToday=document.getElementById('scrToday'), scrPlan=document.getElementById('scrPlan'),
+      statsEl=document.getElementById('stats'), chipsEl=document.getElementById('chips'),
+      todayList=document.getElementById('todayList'), todayHint=document.getElementById('todayHint'),
+      planList=document.getElementById('planList'), planCount=document.getElementById('planCount'),
+      planFootStation=document.getElementById('planFootStation'), planFootSum=document.getElementById('planFootSum'),
+      addPourBtn=document.getElementById('addPour'), saveBtn=document.getElementById('savePlan'),
       codeIn=document.getElementById('codeIn'), loginBtn=document.getElementById('loginBtn'),
-      gateMsg=document.getElementById('gateMsg'), hdrSub=document.getElementById('hdrSub'),
-      pendCard=document.getElementById('pendCard'), pendList=document.getElementById('pendList'),
-      pendCount=document.getElementById('pendCount');
+      gateMsg=document.getElementById('gateMsg'), toastEl=document.getElementById('toast'),
+      sheet=document.getElementById('sheet'), sheetBg=document.getElementById('sheetBg'),
+      shClose=document.getElementById('shClose'), shTitle=document.getElementById('shTitle'), shSub=document.getElementById('shSub'),
+      recBtn=document.getElementById('recBtn'), recIcon=document.getElementById('recIcon'),
+      recTime=document.getElementById('recTime'), recState=document.getElementById('recState'),
+      wave=document.getElementById('wave'), errBox=document.getElementById('err'),
+      audioBox=document.getElementById('audioBox'), audioEl=document.getElementById('audio'),
+      finfo=document.getElementById('finfo'), upBtn=document.getElementById('upBtn'), upStatus=document.getElementById('upStatus'),
+      reBtn=document.getElementById('reBtn'), clrBtn=document.getElementById('clrBtn'),
+      pendBox=document.getElementById('pendBox'), pendList=document.getElementById('pendList');
+
+  var DAYS=['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
+  var MONTHS=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+
+  var state={ screen:'today', code:'', station:'', today:null, plan:[], planDate:'', filter:'all',
+              planId:null, planLabel:'' };
 
   var recorder=null, stream=null, chunks=[], lastBlob=null, lastUrl=null, currentId=null,
-      recording=false, startedAt=0, tick=null, sessionMime='audio/webm', sessionSecs=0, currentUpid=null;
-
-  var rowUrls=[];
+      recording=false, startedAt=0, tick=null, sessionMime='audio/webm', sessionSecs=0, currentUpid=null,
+      rowUrls=[], audioOpenFor=null;
 
   function pad(n){return (n<10?'0':'')+n;}
   function fmt(ms){var s=Math.floor(ms/1000);return pad(Math.floor(s/60))+':'+pad(s%60);}
   function fmtSecs(s){return pad(Math.floor(s/60))+':'+pad(s%60);}
   function sizeKb(b){return b<1024?b+' B':Math.round(b/1024)+' KB';}
-  function stamp(){var d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())+'-'+pad(d.getHours())+pad(d.getMinutes());}
-  function whenAr(iso){
-    var d=new Date(iso);
-    var h=d.getHours(), ap=h<12?'ص':'م', h12=h%12; if(h12===0)h12=12;
-    return pad(d.getDate())+'/'+pad(d.getMonth()+1)+' · '+h12+':'+pad(d.getMinutes())+' '+ap;
-  }
-  function extFor(m){return /mp4|m4a|aac/.test(m)?'m4a':'webm';}
+  function extFor(m){return /mp4|m4a|aac/.test(m||'')?'m4a':'webm';}
+  function stampOf(rec){var d=new Date(rec.created);return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())+'-'+pad(d.getHours())+pad(d.getMinutes());}
+  function whenAr(iso){var d=new Date(iso);var h=d.getHours(),ap=h<12?'ص':'م',h12=h%12;if(h12===0)h12=12;return pad(d.getDate())+'/'+pad(d.getMonth()+1)+' · '+h12+':'+pad(d.getMinutes())+' '+ap;}
 
-  function showErr(t,m){errTitle.textContent=t;errTxt.textContent=m;errBox.hidden=false;}
-  function hideErr(){errBox.hidden=true;}
-  function uiOn(){
-    btn.textContent='إيقاف التسجيل';btn.classList.remove('primary');btn.classList.add('stop');
-    dot.classList.add('on');wave.classList.add('on');stateTxt.textContent='بيسجل… اتكلم';
+  function dstr(d){ return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate()); }
+  function arDate(d){ return DAYS[d.getDay()]+' '+d.getDate()+' '+MONTHS[d.getMonth()]+' '+d.getFullYear(); }
+  function tomorrow(){ var d=new Date(); d.setDate(d.getDate()+1); return d; }
+  function fmtTime(t){
+    var m=/^(\d{1,2}):(\d{2})/.exec(String(t||'').trim());
+    if(!m) return String(t||'');
+    var h=parseInt(m[1],10), mi=m[2], ap=h<12?'ص':'م', h12=h%12; if(h12===0)h12=12;
+    return h12+':'+mi+' '+ap;
   }
-  function uiOff(){
-    btn.textContent='ابدأ التسجيل';btn.classList.remove('stop');btn.classList.add('primary');
-    dot.classList.remove('on');wave.classList.remove('on');
-    stateTxt.textContent = lastBlob ? 'التسجيل جاهز' : 'واقف';
-  }
+  function num(v){ var n=parseFloat(String(v||'').replace(/[^\d.]/g,'')); return isNaN(n)?0:n; }
+  function esc(s){ return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];}); }
 
-  function pickMime(){
-    if(!window.MediaRecorder||!MediaRecorder.isTypeSupported) return '';
-    var list=['audio/webm;codecs=opus','audio/webm','audio/ogg;codecs=opus','audio/mp4'];
-    for(var i=0;i<list.length;i++){ if(MediaRecorder.isTypeSupported(list[i])) return list[i]; }
-    return '';
+  function toast(msg,ms){
+    toastEl.textContent=msg; toastEl.hidden=false;
+    clearTimeout(toast._t); toast._t=setTimeout(function(){ toastEl.hidden=true; }, ms||2600);
   }
 
-  /* ================= IndexedDB: التسجيلات المحفوظة على الجهاز ================= */
-  var DB='zoser-audio', VER=1, STORE='rec';
-
-  function idb(){
-    return new Promise(function(res,rej){
-      if(!window.indexedDB){ rej(new Error('no-idb')); return; }
-      var r=indexedDB.open(DB,VER);
-      r.onupgradeneeded=function(){
-        var db=r.result;
-        if(!db.objectStoreNames.contains(STORE)) db.createObjectStore(STORE,{keyPath:'id',autoIncrement:true});
-      };
-      r.onsuccess=function(){ res(r.result); };
-      r.onerror=function(){ rej(r.error); };
-    });
-  }
-  function dbAdd(rec){
-    return idb().then(function(db){
-      return new Promise(function(res,rej){
-        var tx=db.transaction(STORE,'readwrite'), q=tx.objectStore(STORE).add(rec);
-        q.onsuccess=function(){ res(q.result); };
-        q.onerror=function(){ rej(q.error); };
-      });
-    });
-  }
-  function dbAll(){
-    return idb().then(function(db){
-      return new Promise(function(res,rej){
-        var tx=db.transaction(STORE,'readonly'), q=tx.objectStore(STORE).getAll();
-        q.onsuccess=function(){ res(q.result||[]); };
-        q.onerror=function(){ rej(q.error); };
-      });
-    });
-  }
-  function dbDel(id){
-    return idb().then(function(db){
-      return new Promise(function(res,rej){
-        var tx=db.transaction(STORE,'readwrite'), q=tx.objectStore(STORE).delete(id);
-        q.onsuccess=function(){ res(true); };
-        q.onerror=function(){ rej(q.error); };
-      });
-    });
-  }
-
-  function dbPatch(id,patch){
-    return idb().then(function(db){
-      return new Promise(function(res,rej){
-        var tx=db.transaction(STORE,'readwrite'), st=tx.objectStore(STORE), g=st.get(id);
-        g.onsuccess=function(){
-          var r=g.result;
-          if(!r){ res(null); return; }
-          for(var k in patch){ if(patch.hasOwnProperty(k)) r[k]=patch[k]; }
-          var p=st.put(r);
-          p.onsuccess=function(){ res(r); };
-          p.onerror=function(){ rej(p.error); };
-        };
-        g.onerror=function(){ rej(g.error); };
-      });
-    });
-  }
-
-  function clearRowUrls(){
-    rowUrls.forEach(function(u){ try{URL.revokeObjectURL(u);}catch(e){} });
-    rowUrls=[];
-  }
-
-  function renderPending(list){
-    clearRowUrls();
-    pendCount.textContent=String(list.length);
-    if(!list.length){ pendCard.hidden=true; pendList.innerHTML=''; return; }
-    pendCard.hidden=false;
-    list.sort(function(a,b){ return (b.created||'').localeCompare(a.created||''); });
-    pendList.innerHTML='';
-    list.forEach(function(rec){
-      var url=URL.createObjectURL(rec.blob); rowUrls.push(url);
-      var ext=extFor(rec.mime||'');
-      var row=document.createElement('div'); row.className='row';
-      var main=document.createElement('div'); main.className='rowmain';
-      var b=document.createElement('b'); b.textContent=whenAr(rec.created);
-      var sp=document.createElement('span'); sp.textContent=fmtSecs(rec.secs||0)+'  ·  '+sizeKb(rec.size||rec.blob.size);
-      main.appendChild(b); main.appendChild(sp);
-      var a=document.createElement('a'); a.className='mini'; a.textContent='نزّل';
-      a.href=url; a.setAttribute('download','zoser-rec-'+stampOf(rec)+'.'+ext);
-      var del=document.createElement('button'); del.className='mini del'; del.type='button'; del.textContent='مسح';
-      del.addEventListener('click',function(){
-        dbDel(rec.id).then(function(){
-          if(currentId===rec.id){ clearPlayer(); }
-          refreshPending();
-        },function(){ /* مش قادر يمسح */ });
-      });
-      row.appendChild(main); row.appendChild(a); row.appendChild(del);
-      pendList.appendChild(row);
-    });
-  }
-  function stampOf(rec){
-    var d=new Date(rec.created);
-    return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())+'-'+pad(d.getHours())+pad(d.getMinutes());
-  }
-  function refreshPending(){
-    dbAll().then(renderPending,function(){ pendCard.hidden=true; });
-  }
-
-  function setStatus(msg,kind){
-    upStatus.hidden=false; upStatus.className='upstatus'+(kind?(' '+kind):'');
-    upStatus.textContent=msg;
-  }
-  function hideStatus(){ upStatus.hidden=true; }
-
-  function setPlayer(blob,secs,mime,id){
-    if(lastUrl){ URL.revokeObjectURL(lastUrl); }
-    lastBlob=blob; lastUrl=URL.createObjectURL(blob); currentId=(id===undefined?null:id);
-    audioEl.src=lastUrl;
-    finfo.textContent=fmtSecs(secs||0)+'  ·  '+sizeKb(blob.size)+'  ·  '+extFor(mime||'');
-    audioCard.hidden=false;
-  }
-  function clearPlayer(){
-    if(lastUrl){ URL.revokeObjectURL(lastUrl); lastUrl=null; }
-    lastBlob=null; currentId=null;
-    audioEl.removeAttribute('src'); try{audioEl.load();}catch(e){}
-    audioCard.hidden=true;
-    stateTxt.textContent = recording ? 'بيسجل… اتكلم' : 'جاهز للتسجيل';
-  }
-
-  /* ================= التسجيل ================= */
-  function startRec(){
-    if(recording) return;
-    hideErr();
-    if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia||!window.MediaRecorder){
-      showErr('التسجيل مش مدعوم في المتصفح ده','افتح الصفحة على كروم (كمبيوتر أو أندرويد) — المتصفح الحالي مش بيسجل صوت.');
-      return;
-    }
-    navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true}}).then(function(s){
-      stream=s;
-      var mime=pickMime();
-      try{ recorder = mime ? new MediaRecorder(s,{mimeType:mime}) : new MediaRecorder(s); }
-      catch(e){ recorder = new MediaRecorder(s); }
-      sessionMime = recorder.mimeType || mime || 'audio/webm';
-      chunks=[];
-      recorder.ondataavailable=function(ev){ if(ev.data&&ev.data.size) chunks.push(ev.data); };
-      recorder.onstop=finish;
-      try{ recorder.start(1000); }catch(e){ recorder.start(); }
-      recording=true; startedAt=Date.now(); timerEl.textContent='00:00';
-      if(tick) clearInterval(tick);
-      tick=setInterval(function(){ timerEl.textContent=fmt(Date.now()-startedAt); },250);
-      uiOn();
-    }).catch(function(err){
-      var n=(err&&err.name)||'';
-      if(n==='NotAllowedError'||n==='SecurityError'){
-        showErr('الميكروفون مقفول','المتصفح مش سامح للصفحة تستخدم الميكروفون. دوس على أيقونة القفل (أو الميكروفون) اللي جنب عنوان الصفحة، اختار «السماح»، وبعدين اضغط «ابدأ التسجيل» تاني.');
-      } else if(n==='NotFoundError'||n==='DevicesNotFoundError'){
-        showErr('مفيش ميكروفون','اتأكد إن فيه مايك متاح على الجهاز وجرب تاني.');
-      } else if(n==='NotReadableError'||n==='TrackStartError'){
-        showErr('الميكروفون مشغول','فيه تطبيق تاني بيستخدم الميكروفون. اقفله وجرب تاني.');
-      } else {
-        showErr('مش قادر يبدأ التسجيل','اقفل الصفحة وافتحها تاني، ولو كررت جرّب من كروم على الكمبيوتر.');
-      }
-    });
-  }
-
-  function stopRec(){
-    if(!recording) return;
-    recording=false;
-    if(tick){clearInterval(tick);tick=null;}
-    sessionSecs=Math.round((Date.now()-startedAt)/1000);
-    try{ if(recorder && recorder.state!=='inactive') recorder.stop(); }catch(e){}
-    if(stream){ stream.getTracks().forEach(function(t){t.stop();}); stream=null; }
-    uiOff();
-  }
-
-  function finish(){
-    var blob=new Blob(chunks,{type:sessionMime});
-    chunks=[];
-    if(!blob.size){
-      showErr('التسجيل فاضي','مفيش صوت اتسجل — اتأكد إن الميكروفون شغال وجرب تاني.');
-      return;
-    }
-    setPlayer(blob,sessionSecs,sessionMime,null);
-    stateTxt.textContent='التسجيل جاهز';
-    setStatus('فيه تسجيل مستني الرفع — محفوظ على الجهاز.');
-    currentUpid=newUpid();
-    var rec={blob:blob,mime:sessionMime,secs:sessionSecs,size:blob.size,created:new Date().toISOString(),upid:currentUpid};
-    dbAdd(rec).then(function(id){
-      currentId=id;
-      refreshPending();
-    },function(){ /* التخزين مش متاح — التسجيل موجود في الصفحة والنزيل شغال */ });
-  }
-
-  btn.addEventListener('click',function(){ recording?stopRec():startRec(); });
-
-  clearAudioBtn.addEventListener('click',function(){
-    var id=currentId;
-    clearPlayer();
-    hideStatus();
-    if(id!==null){
-      dbDel(id).then(refreshPending,function(){});
-    }
-    timerEl.textContent='00:00';
-  });
-
-  /* ================= كود المحطة ================= */
-  var LS_CODE='zoser_code', LS_STATION='zoser_station';
   function savedCode(){ try{ return (localStorage.getItem(LS_CODE)||'').trim(); }catch(e){ return ''; } }
   function savedStation(){ try{ return (localStorage.getItem(LS_STATION)||'').trim(); }catch(e){ return ''; } }
   function saveCode(c,s){ try{ localStorage.setItem(LS_CODE,c); localStorage.setItem(LS_STATION,s||''); }catch(e){} }
-
-  function showGate(msg){
-    gate.hidden=false; mainEl.hidden=true;
-    if(msg){ gateMsg.hidden=false; gateMsg.textContent=msg; } else { gateMsg.hidden=true; }
-    setTimeout(function(){ try{ codeIn.focus(); }catch(e){} },150);
-  }
-  function showMain(){
-    gate.hidden=true; mainEl.hidden=false;
-    var st=savedStation();
-    if(st) hdrSub.textContent='المحطة: '+st;
-  }
-
-  function verifyCode(code){
-    return jsonp(UPLOAD_URL,{vcode:code},9000);
-  }
-
-  function doLogin(){
-    var c=(codeIn.value||'').replace(/[^0-9]/g,'').trim();
-    if(c.length<3){ showGate('اكتب كود المحطة'); return; }
-    loginBtn.disabled=true; loginBtn.textContent='بنتأكد…';
-    verifyCode(c).then(function(d){
-      loginBtn.disabled=false; loginBtn.textContent='دخول';
-      if(d && d.ok && d.station){ saveCode(c,d.station); codeIn.value=''; showMain(); }
-      else { showGate('الكود غلط'); }
-    },function(){
-      loginBtn.disabled=false; loginBtn.textContent='دخول';
-      showGate('مش قادر يتأكد من الكود — اتأكد من النت');
-    });
-  }
-  loginBtn.addEventListener('click',doLogin);
-  codeIn.addEventListener('keydown',function(e){ if(e.key==='Enter') doLogin(); });
-
-  /* ================= الرفع ================= */
-  function newUpid(){ return Math.random().toString(36).slice(2,8).toUpperCase(); }
-
-  function fileName(){
-    var d=new Date();
-    return 'report-'+d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())+'-'+pad(d.getHours())+pad(d.getMinutes())+'-'+(currentUpid||'')+'.'+extFor(sessionMime);
-  }
 
   function jsonp(url,params,timeoutMs){
     return new Promise(function(resolve,reject){
@@ -461,96 +321,519 @@ footer{text-align:center;font-size:10px;color:#8A9AAA;padding:6px 12px calc(16px
     });
   }
 
-  function confirmUpload(url,upid){
-    var tries=0, max=10; // كل 3 ثواني لحد 30 ثانية
-    return new Promise(function(resolve,reject){
-      function tick(){
+  /* ================= التابات ================= */
+  function setTab(name){
+    state.screen=name;
+    var btns=tabs.querySelectorAll('button');
+    for(var i=0;i<btns.length;i++) btns[i].classList.toggle('on', btns[i].getAttribute('data-tab')===name);
+    scrToday.style.display = name==='today' ? '' : 'none';
+    scrPlan.style.display  = name==='plan'  ? '' : 'none';
+    hdrTitle.textContent = name==='today' ? 'صب اليوم' : 'خطة الصب';
+    if(name==='today'){ hdrSub.textContent = state.today ? (arDate(new Date())+' · '+countAr((state.today.plans||[]).length)) : '—'; loadToday(); }
+    else { hdrSub.textContent = 'صب الغد · '+arDate(tomorrow()); loadPlan(); }
+    window.scrollTo(0,0);
+  }
+  tabs.addEventListener('click',function(e){
+    var b=e.target.closest ? e.target.closest('button') : null;
+    if(!b) return;
+    var t=b.getAttribute('data-tab');
+    if(t && t!==state.screen) setTab(t);
+  });
+
+  function countAr(n){ return n+' '+(n===1?'صبة':(n===2?'صبتين':(n<=10?'صبات':'صبة'))); }
+
+  /* ================= تحميل البيانات ================= */
+  function loadToday(){
+    if(!state.code) return;
+    jsonp(UPLOAD_URL,{today:'1',code:state.code},12000).then(function(d){
+      if(d && d.ok){ state.today=d; if(state.screen==='today'){ hdrSub.textContent=arDate(new Date())+' · '+countAr((d.plans||[]).length); } renderToday(); }
+      else { todayList.innerHTML='<div class="empty"><b>مش قادر يجيب صبات النهاردة</b><span>اتأكد من النت وجرّب تحديث الصفحة.</span></div>'; }
+    },function(){
+      todayList.innerHTML='<div class="empty"><b>مفيش نت</b><span>افتح الصفحة تاني لما النت يرجع.</span></div>';
+    });
+  }
+
+  function loadPlan(){
+    if(!state.code) return;
+    state.planDate=dstr(tomorrow());
+    jsonp(UPLOAD_URL,{plans:'1',code:state.code,date:state.planDate},12000).then(function(d){
+      if(d && d.ok){
+        state.plan=(d.plans||[]).map(function(p){
+          return {planId:p.planId||'', client:p.client||'', concrete:p.concrete||'', qty:p.qty||'', time:p.time||'', place:p.place||''};
+        });
+        if(!state.plan.length) state.plan=[blank()];
+        renderPlan();
+      } else { renderPlan(); }
+    },function(){ renderPlan(); });
+  }
+
+  function blank(){ return {planId:'',client:'',concrete:'',qty:'',time:'',place:''}; }
+
+  /* ================= شاشة صب اليوم ================= */
+  function renderToday(){
+    var plans=(state.today&&state.today.plans)||[];
+    var done=plans.filter(function(p){return p.done;});
+    var qty=plans.reduce(function(a,p){return a+num(p.qty);},0);
+
+    statsEl.innerHTML =
+      '<div><b>'+plans.length+'</b><span>صبات النهاردة</span></div>'+
+      '<div><b>'+(qty||0)+'</b><span>م³ مخططة</span></div>'+
+      '<div><b>'+done.length+'/'+plans.length+'</b><span>تم تسجيلها</span></div>';
+
+    chipsEl.innerHTML =
+      chip('all','الكل',plans.length)+
+      chip('todo','لم يُسجَّل',plans.length-done.length)+
+      chip('done','تم',done.length)+
+      '<span class="sort">مرتّبة بمعاد الصب</span>';
+
+    var list=plans.slice();
+    list.sort(function(a,b){ return String(a.time||'99:99').localeCompare(String(b.time||'99:99')); });
+    if(state.filter==='todo') list=list.filter(function(p){return !p.done;});
+    if(state.filter==='done') list=list.filter(function(p){return p.done;});
+
+    todayHint.style.display = plans.length ? '' : 'none';
+
+    if(!plans.length){
+      todayList.innerHTML='<div class="empty"><b>مفيش صبات مخططة النهاردة</b><span>افتح «خطة الصب» واكتب صبات بكرة، وهتلاقيها هنا الصبح.</span></div>';
+      return;
+    }
+    if(!list.length){
+      todayList.innerHTML='<div class="empty"><b>مفيش حاجة في الفلتر ده</b><span>غيّر الفلتر وشوف الباقي.</span></div>';
+      return;
+    }
+
+    var html='';
+    for(var i=0;i<list.length;i++){
+      var p=list[i];
+      var idx=plans.indexOf(p)+1;
+      var badge = p.done ? '<span class="badge ok">✓ تم</span>' : '<span class="badge">لم يُسجَّل</span>';
+      html += '<div class="pcard" data-pid="'+esc(p.planId)+'">'+
+        '<div class="phead"><span class="num">'+idx+'</span><div class="cl"><b>'+esc(clientName(p.client))+'</b>'+(clientArea(p.client)?'<span>'+esc(clientArea(p.client))+'</span>':'')+'</div>'+badge+'</div>'+
+        fld('نوع الخرسانة',p.concrete||'—')+
+        '<div class="f2">'+fld('الكمية م³',p.qty||'—')+fld('معاد الصب',p.time?fmtTime(p.time):'—')+'</div>'+
+        fld('مكان الصب',p.place||'—');
+      if(p.done){
+        var t=(p.report&&p.report.time)?('تم التسجيل '+fmtTime(p.report.time)):'تم التسجيل';
+        html += '<div class="doneline"><span class="ok">✓ '+esc(t)+'</span>'+
+          (p.report&&p.report.fileId ? '<button class="play" type="button" data-play="'+esc(p.report.fileId)+'">▶ اسمع التقرير</button>' : '')+
+          '</div><div data-audiobox="'+esc(p.planId)+'"></div>';
+      } else {
+        html += '<button class="addrep" type="button" data-add="'+esc(p.planId)+'">'+
+          '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3a3 3 0 0 1 3 3v6a3 3 0 0 1-6 0V6a3 3 0 0 1 3-3z"/><path d="M5 11a7 7 0 0 0 14 0"/><path d="M12 18v3"/><path d="M8.5 21h7"/></svg>'+
+          'أضف التقرير</button>';
+      }
+      html += '</div>';
+    }
+    todayList.innerHTML=html;
+  }
+
+  function chip(k,label,n){
+    return '<button type="button" class="chip'+(state.filter===k?' on':'')+'" data-f="'+k+'">'+label+' '+n+'</button>';
+  }
+  function fld(label,val){ return '<div class="f"><label>'+label+'</label><div class="v">'+esc(val)+'</div></div>'; }
+  function clientName(s){ var t=String(s||''); var i=t.indexOf(' — '); return i>0?t.slice(0,i):t; }
+  function clientArea(s){ var t=String(s||''); var i=t.indexOf(' — '); return i>0?t.slice(i+3):''; }
+
+  chipsEl.addEventListener('click',function(e){
+    var b=e.target.closest?e.target.closest('.chip'):null;
+    if(!b) return;
+    state.filter=b.getAttribute('data-f')||'all';
+    renderToday();
+  });
+
+  todayList.addEventListener('click',function(e){
+    var t=e.target;
+    var addBtn=t.closest?t.closest('[data-add]'):null;
+    if(addBtn){ openSheet(addBtn.getAttribute('data-add')); return; }
+    var playBtn=t.closest?t.closest('[data-play]'):null;
+    if(playBtn){ toggleAudio(playBtn); return; }
+  });
+
+  function toggleAudio(btn){
+    var id=btn.getAttribute('data-play');
+    var box=btn.parentNode.parentNode.querySelector('[data-audiobox]');
+    if(audioOpenFor===id){ if(box) box.innerHTML=''; btn.classList.remove('on'); btn.textContent='▶ اسمع التقرير'; audioOpenFor=null; return; }
+    if(box){
+      box.innerHTML='<audio class="inline-audio" controls autoplay preload="auto" src="https://drive.google.com/uc?export=download&id='+encodeURIComponent(id)+'"></audio>';
+      var au=box.querySelector('audio');
+      if(au){ au.addEventListener('error',function(){
+        box.innerHTML='<div class="f"><div class="v" style="font-size:11.5px;font-weight:400;color:#8E2B20">التسجيل مش راضي يتشغل هنا — افتحه من جوجل درايف.</div></div>';
+      }); }
+      audioOpenFor=id;
+      btn.classList.add('on'); btn.textContent='■ اقفل التسجيل';
+    }
+  }
+
+  /* ================= شاشة خطة الصب ================= */
+  function renderPlan(){
+    if(!state.plan || !state.plan.length) state.plan=[blank()];
+    var pours=state.plan;
+    planCount.textContent=countAr(pours.length);
+    var qty=pours.reduce(function(a,p){return a+num(p.qty);},0);
+    planFootSum.textContent=countAr(pours.length)+' · '+qty+' م³';
+    planFootStation.textContent='تتحفظ للمحطة '+(state.station||'—');
+
+    var html='';
+    for(var i=0;i<pours.length;i++){
+      var p=pours[i];
+      html += '<div class="pcard" data-i="'+i+'">'+
+        '<div class="phead"><span class="num">'+(i+1)+'</span><div class="cl"></div>'+
+        (pours.length>1?'<button class="del" type="button" data-del="'+i+'">حذف</button>':'')+'</div>'+
+        '<div class="f"><label>العميل</label><input data-k="client" data-i="'+i+'" value="'+esc(p.client)+'" placeholder="اسم العميل — المنطقة"></div>'+
+        '<div class="f"><label>نوع الخرسانة</label><input data-k="concrete" data-i="'+i+'" value="'+esc(p.concrete)+'" placeholder="OPC 250 · كود الخلطة"></div>'+
+        '<div class="f2">'+
+          '<div class="f"><label>الكمية م³</label><input data-k="qty" data-i="'+i+'" value="'+esc(p.qty)+'" type="number" inputmode="numeric" placeholder="0"></div>'+
+          '<div class="f"><label>معاد الصب</label><input data-k="time" data-i="'+i+'" value="'+esc(p.time)+'" type="time"></div>'+
+        '</div>'+
+        '<div class="f"><label>مكان الصب</label><input data-k="place" data-i="'+i+'" value="'+esc(p.place)+'" placeholder="مكان الصب"></div>'+
+        '</div>';
+    }
+    planList.innerHTML=html;
+  }
+
+  planList.addEventListener('input',function(e){
+    var el=e.target;
+    if(!el || !el.getAttribute) return;
+    var k=el.getAttribute('data-k'), i=parseInt(el.getAttribute('data-i'),10);
+    if(!k || isNaN(i) || !state.plan[i]) return;
+    state.plan[i][k]=el.value;
+    var qty=state.plan.reduce(function(a,p){return a+num(p.qty);},0);
+    planFootSum.textContent=countAr(state.plan.length)+' · '+qty+' م³';
+  });
+
+  planList.addEventListener('click',function(e){
+    var b=e.target.closest?e.target.closest('[data-del]'):null;
+    if(!b) return;
+    var i=parseInt(b.getAttribute('data-del'),10);
+    if(isNaN(i)) return;
+    state.plan.splice(i,1);
+    if(!state.plan.length) state.plan=[blank()];
+    renderPlan();
+  });
+
+  addPourBtn.addEventListener('click',function(){
+    if(state.plan.length>=12){ toast('الحد الأقصى 12 صبة في الخطة'); return; }
+    var last=state.plan[state.plan.length-1];
+    var fresh=blank();
+    // لو آخر صبة مليانة، انسخ منها (نفس العميل/المكان)
+    if(last && (last.client||last.concrete||last.place)){
+      fresh.client=last.client; fresh.concrete=last.concrete; fresh.place=last.place;
+    }
+    state.plan.push(fresh);
+    renderPlan();
+    window.scrollTo(0,document.body.scrollHeight);
+  });
+
+  function savePlan(){
+    var pours=state.plan.filter(function(p){ return String(p.client||'').trim(); });
+    if(!pours.length){ toast('اكتب اسم العميل في صبة واحدة على الأقل'); return; }
+    if(!state.code){ toast('ادخل بكود المحطة الأول'); return; }
+
+    saveBtn.disabled=true; var old=saveBtn.textContent; saveBtn.textContent='بيتحفظ…';
+    var body={kind:'plan',code:state.code,date:state.planDate||dstr(tomorrow()),pours:pours.map(function(p){
+      return {client:p.client,concrete:p.concrete,qty:p.qty,time:p.time,place:p.place};
+    })};
+
+    fetch(UPLOAD_URL,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(body)})
+      .then(function(){ return confirmPlan(pours.length); })
+      .then(function(ok){
+        if(ok){
+          toast('اتحفظت خطة الصب ✓');
+          state.plan=pours.map(function(p){return {planId:p.planId||'',client:p.client,concrete:p.concrete,qty:p.qty,time:p.time,place:p.place};});
+          renderPlan();
+        }
+        else { toast('مش متأكد إنها اتحفظت — دوس حفظ تاني',3600); }
+      },function(){ toast('مفيش نت — جرّب تحفظ تاني',3600); })
+      .then(function(){ saveBtn.disabled=false; saveBtn.textContent=old; });
+  }
+
+  function confirmPlan(n){
+    var tries=0;
+    return new Promise(function(resolve){
+      function go(){
         tries++;
-        jsonp(url,{check:'1',id:upid},8000).then(function(d){
-          if(d && d.found){ resolve(d); return; }
-          if(tries>=max){ reject(new Error('not-found')); return; }
-          setTimeout(tick,3000);
+        jsonp(UPLOAD_URL,{plans:'1',code:state.code,date:state.planDate||dstr(tomorrow())},9000).then(function(d){
+          if(d && d.ok && (d.plans||[]).length===n){ resolve(true); return; }
+          if(tries>=5){ resolve(false); return; }
+          setTimeout(go,1800);
         },function(){
-          if(tries>=max){ reject(new Error('network')); return; }
-          setTimeout(tick,3000);
+          if(tries>=5){ resolve(false); return; }
+          setTimeout(go,1800);
         });
       }
-      tick();
+      setTimeout(go,900);
     });
   }
+  saveBtn.addEventListener('click',savePlan);
 
-  function upload(){
-    if(!lastBlob){ setStatus('مفيش تسجيل يترفع — سجل الأول.','err'); return; }
-    var url=UPLOAD_URL;
-    if(!url){ setStatus('الرفع لسه مش متوصل — التسجيل محفوظ على الجهاز.','err'); return; }
-    if(!currentUpid){
-      currentUpid=newUpid();
-      if(currentId!==null){ var pid=currentId, up=currentUpid; dbPatch(pid,{upid:up}).then(function(){},function(){}); }
+  /* ================= الدخول ================= */
+  function showGate(msg){
+    gate.hidden=false; screens.hidden=true; tabs.hidden=true;
+    if(msg){ gateMsg.hidden=false; gateMsg.textContent=msg; } else { gateMsg.hidden=true; }
+    hdrStation.textContent='—'; hdrSub.textContent='—';
+    setTimeout(function(){ try{ codeIn.focus(); }catch(e){} },150);
+  }
+  function showApp(){
+    gate.hidden=true; screens.hidden=false; tabs.hidden=false;
+    state.code=savedCode(); state.station=savedStation();
+    hdrStation.textContent=state.station||'—';
+    setTab('today');
+  }
+
+  function doLogin(){
+    var c=(codeIn.value||'').replace(/[^0-9]/g,'').trim();
+    if(c.length<3){ showGate('اكتب كود المحطة'); return; }
+    loginBtn.disabled=true; loginBtn.textContent='بنتأكد…';
+    jsonp(UPLOAD_URL,{vcode:c},10000).then(function(d){
+      loginBtn.disabled=false; loginBtn.textContent='دخول';
+      if(d && d.ok && d.station){ saveCode(c,d.station); codeIn.value=''; showApp(); }
+      else { showGate('الكود غلط'); }
+    },function(){
+      loginBtn.disabled=false; loginBtn.textContent='دخول';
+      showGate('مش قادر يتأكد من الكود — اتأكد من النت');
+    });
+  }
+  loginBtn.addEventListener('click',doLogin);
+  codeIn.addEventListener('keydown',function(e){ if(e.key==='Enter') doLogin(); });
+
+  /* ================= IndexedDB ================= */
+  var DB='zoser-audio', VER=1, STORE='rec';
+  function idb(){
+    return new Promise(function(res,rej){
+      if(!window.indexedDB){ rej(new Error('no-idb')); return; }
+      var r=indexedDB.open(DB,VER);
+      r.onupgradeneeded=function(){ var db=r.result; if(!db.objectStoreNames.contains(STORE)) db.createObjectStore(STORE,{keyPath:'id',autoIncrement:true}); };
+      r.onsuccess=function(){ res(r.result); };
+      r.onerror=function(){ rej(r.error); };
+    });
+  }
+  function dbAdd(rec){ return idb().then(function(db){ return new Promise(function(res,rej){ var tx=db.transaction(STORE,'readwrite'),q=tx.objectStore(STORE).add(rec); q.onsuccess=function(){res(q.result);}; q.onerror=function(){rej(q.error);}; }); }); }
+  function dbAll(){ return idb().then(function(db){ return new Promise(function(res,rej){ var tx=db.transaction(STORE,'readonly'),q=tx.objectStore(STORE).getAll(); q.onsuccess=function(){res(q.result||[]);}; q.onerror=function(){rej(q.error);}; }); }); }
+  function dbDel(id){ return idb().then(function(db){ return new Promise(function(res,rej){ var tx=db.transaction(STORE,'readwrite'),q=tx.objectStore(STORE).delete(id); q.onsuccess=function(){res(true);}; q.onerror=function(){rej(q.error);}; }); }); }
+  function dbPatch(id,patch){
+    return idb().then(function(db){ return new Promise(function(res,rej){
+      var tx=db.transaction(STORE,'readwrite'),st=tx.objectStore(STORE),g=st.get(id);
+      g.onsuccess=function(){ var r=g.result; if(!r){res(null);return;} for(var k in patch){ if(patch.hasOwnProperty(k)) r[k]=patch[k]; } var p=st.put(r); p.onsuccess=function(){res(r);}; p.onerror=function(){rej(p.error);}; };
+      g.onerror=function(){ rej(g.error); };
+    }); });
+  }
+
+  function clearRowUrls(){ rowUrls.forEach(function(u){ try{URL.revokeObjectURL(u);}catch(e){} }); rowUrls=[]; }
+
+  function renderPending(list){
+    clearRowUrls();
+    if(!list.length){ pendBox.hidden=true; pendList.innerHTML=''; return; }
+    pendBox.hidden=false;
+    list.sort(function(a,b){ return (b.created||'').localeCompare(a.created||''); });
+    pendList.innerHTML='';
+    list.forEach(function(rec){
+      var url=URL.createObjectURL(rec.blob); rowUrls.push(url);
+      var ext=extFor(rec.mime||'');
+      var row=document.createElement('div'); row.className='row';
+      var main=document.createElement('div'); main.className='rowmain';
+      var b=document.createElement('b'); b.textContent=whenAr(rec.created);
+      var sp=document.createElement('span'); sp.textContent=fmtSecs(rec.secs||0)+'  ·  '+sizeKb(rec.size||rec.blob.size);
+      main.appendChild(b); main.appendChild(sp);
+      var a=document.createElement('a'); a.className='mini'; a.textContent='نزّل';
+      a.href=url; a.setAttribute('download','zoser-rec-'+stampOf(rec)+'.'+ext);
+      var del=document.createElement('button'); del.className='mini del'; del.type='button'; del.textContent='مسح';
+      del.addEventListener('click',function(){ dbDel(rec.id).then(function(){ if(currentId===rec.id) clearPlayer(); refreshPending(); },function(){}); });
+      row.appendChild(main); row.appendChild(a); row.appendChild(del);
+      pendList.appendChild(row);
+    });
+  }
+  function refreshPending(){ dbAll().then(renderPending,function(){ pendBox.hidden=true; }); }
+
+  function setStatus(msg,kind){ upStatus.hidden=false; upStatus.className='upstatus'+(kind?(' '+kind):''); upStatus.textContent=msg; }
+  function hideStatus(){ upStatus.hidden=true; }
+
+  function setPlayer(blob,secs,mime,id){
+    if(lastUrl){ URL.revokeObjectURL(lastUrl); }
+    lastBlob=blob; lastUrl=URL.createObjectURL(blob); currentId=(id===undefined?null:id);
+    audioEl.src=lastUrl; audioBox.hidden=false;
+    finfo.textContent=fmtSecs(secs||0)+'  ·  '+sizeKb(blob.size)+'  ·  '+extFor(mime||'');
+  }
+  function clearPlayer(){
+    if(lastUrl){ URL.revokeObjectURL(lastUrl); lastUrl=null; }
+    lastBlob=null; currentId=null; currentUpid=null;
+    audioEl.removeAttribute('src'); try{audioEl.load();}catch(e){}
+    audioBox.hidden=true; hideStatus();
+    recTime.textContent='00:00';
+    recState.textContent='دوس على الميكروفون واتكلم';
+  }
+
+  /* ================= التسجيل ================= */
+  function pickMime(){
+    if(!window.MediaRecorder||!MediaRecorder.isTypeSupported) return '';
+    var list=['audio/webm;codecs=opus','audio/webm','audio/ogg;codecs=opus','audio/mp4'];
+    for(var i=0;i<list.length;i++){ if(MediaRecorder.isTypeSupported(list[i])) return list[i]; }
+    return '';
+  }
+  function showErr(t,m){ errBox.hidden=false; errBox.innerHTML='<b>'+esc(t)+'</b><br>'+esc(m); }
+  function hideErr(){ errBox.hidden=true; }
+
+  function uiOn(){
+    recBtn.classList.add('on'); wave.classList.add('on');
+    recIcon.innerHTML='<rect x="7" y="7" width="10" height="10" fill="currentColor" stroke="none"></rect>';
+    recState.textContent='بيسجل… اتكلم';
+  }
+  function uiOff(){
+    recBtn.classList.remove('on'); wave.classList.remove('on');
+    recIcon.innerHTML='<path d="M12 3a3 3 0 0 1 3 3v6a3 3 0 0 1-6 0V6a3 3 0 0 1 3-3z"/><path d="M5 11a7 7 0 0 0 14 0"/><path d="M12 18v3"/><path d="M8.5 21h7"/>';
+  }
+
+  function startRec(){
+    if(recording) return;
+    hideErr();
+    if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia||!window.MediaRecorder){
+      showErr('التسجيل مش مدعوم في المتصفح ده','افتح الصفحة على كروم (كمبيوتر أو أندرويد).');
+      return;
     }
-    var upid=currentUpid, recId=currentId;
-    upBtn.disabled=true; var old=upBtn.textContent; upBtn.textContent='بيترفع…';
-    setStatus('بيرفع التسجيل… بنتأكد إنه وصل، استنى شوية.','');
-    getAudioBase64().then(function(b64){
-      return fetch(url,{
-        method:'POST',
-        mode:'no-cors',
-        headers:{'Content-Type':'text/plain;charset=utf-8'},
-        body:JSON.stringify({id:upid,name:fileName(),mime:sessionMime,secs:sessionSecs,code:savedCode(),b64:b64})
-      });
-    }).then(function(){
-      return confirmUpload(url,upid);
-    }).then(function(info){
-      setStatus('اترفع ✓','ok');
-      if(recId!==null){ dbDel(recId).then(refreshPending,function(){}); currentId=null; }
-      currentUpid=null;
-    }).catch(function(){
-      setStatus('مش عارف يرفع — جرّب تاني. التسجيل لسه محفوظ على الجهاز.','err');
-    }).then(function(){
-      upBtn.disabled=false; upBtn.textContent=old;
+    navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true}}).then(function(s){
+      stream=s;
+      var mime=pickMime();
+      try{ recorder = mime ? new MediaRecorder(s,{mimeType:mime}) : new MediaRecorder(s); }
+      catch(e){ recorder = new MediaRecorder(s); }
+      sessionMime = recorder.mimeType || mime || 'audio/webm';
+      chunks=[];
+      recorder.ondataavailable=function(ev){ if(ev.data&&ev.data.size) chunks.push(ev.data); };
+      recorder.onstop=finish;
+      try{ recorder.start(1000); }catch(e){ recorder.start(); }
+      recording=true; startedAt=Date.now(); recTime.textContent='00:00';
+      if(tick) clearInterval(tick);
+      tick=setInterval(function(){ recTime.textContent=fmt(Date.now()-startedAt); },250);
+      uiOn();
+    }).catch(function(err){
+      var n=(err&&err.name)||'';
+      if(n==='NotAllowedError'||n==='SecurityError'){
+        showErr('الميكروفون مقفول','دوس على أيقونة القفل جنب عنوان الصفحة، اختار «السماح»، وجرّب تاني.');
+      } else if(n==='NotFoundError'||n==='DevicesNotFoundError'){
+        showErr('مفيش ميكروفون','اتأكد إن فيه مايك على الجهاز.');
+      } else if(n==='NotReadableError'||n==='TrackStartError'){
+        showErr('الميكروفون مشغول','فيه تطبيق تاني بيستخدم الميكروفون — اقفله وجرّب تاني.');
+      } else {
+        showErr('مش قادر يبدأ التسجيل','اقفل الصفحة وافتحها تاني.');
+      }
     });
   }
-  upBtn.addEventListener('click',upload);
 
-  /* سجل تاني: يمسح التسجيل الحالي ويبدأ تسجيل جديد على طول */
+  function stopRec(){
+    if(!recording) return;
+    recording=false;
+    if(tick){clearInterval(tick);tick=null;}
+    sessionSecs=Math.round((Date.now()-startedAt)/1000);
+    try{ if(recorder && recorder.state!=='inactive') recorder.stop(); }catch(e){}
+    if(stream){ stream.getTracks().forEach(function(t){t.stop();}); stream=null; }
+    uiOff();
+  }
+
+  function finish(){
+    var blob=new Blob(chunks,{type:sessionMime});
+    chunks=[];
+    if(!blob.size){ showErr('التسجيل فاضي','مفيش صوت اتسجل — جرّب تاني.'); return; }
+    setPlayer(blob,sessionSecs,sessionMime,null);
+    recState.textContent='التسجيل جاهز — ارفعه';
+    setStatus('التسجيل محفوظ على الجهاز لحد ما يترفع.');
+    currentUpid=newUpid();
+    var rec={blob:blob,mime:sessionMime,secs:sessionSecs,size:blob.size,created:new Date().toISOString(),upid:currentUpid,planId:state.planId||''};
+    dbAdd(rec).then(function(id){ currentId=id; refreshPending(); },function(){});
+  }
+
+  recBtn.addEventListener('click',function(){ recording?stopRec():startRec(); });
+  clrBtn.addEventListener('click',function(){
+    var id=currentId; clearPlayer();
+    if(id!==null) dbDel(id).then(refreshPending,function(){});
+  });
   reBtn.addEventListener('click',function(){
     if(recording) return;
-    var id=currentId;
-    clearPlayer(); hideStatus(); timerEl.textContent='00:00';
+    var id=currentId; clearPlayer();
     if(id!==null) dbDel(id).then(refreshPending,function(){});
     startRec();
   });
 
-  /* ================= نقطة الربط للخطوة الجاية ================= */
+  /* ================= شيت التسجيل ================= */
+  function openSheet(planId){
+    var p=null, plans=(state.today&&state.today.plans)||[];
+    for(var i=0;i<plans.length;i++) if(plans[i].planId===planId) p=plans[i];
+    state.planId=planId||'';
+    state.planLabel = p ? (clientName(p.client)+' · '+(p.concrete||'')) : '';
+    shTitle.textContent='تقرير الصبة';
+    shSub.textContent = p ? (clientName(p.client)+(clientArea(p.client)?' — '+clientArea(p.client):'')+(p.concrete?' · '+p.concrete:'')) : 'اتكلم عن الصبة بالتفصيل';
+    hideErr(); clearPlayer(); refreshPending();
+    sheet.hidden=false;
+    document.body.style.overflow='hidden';
+  }
+  function closeSheet(){
+    if(recording) stopRec();
+    sheet.hidden=true; document.body.style.overflow='';
+    state.planId=null;
+  }
+  shClose.addEventListener('click',closeSheet);
+  sheetBg.addEventListener('click',closeSheet);
+
+  /* ================= الرفع ================= */
+  function newUpid(){ return Math.random().toString(36).slice(2,8).toUpperCase(); }
+  function fileName(){
+    var d=new Date();
+    return 'report-'+d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())+'-'+pad(d.getHours())+pad(d.getMinutes())+'-'+(currentUpid||'')+'.'+extFor(sessionMime);
+  }
   function getAudioBase64(){
     return new Promise(function(resolve,reject){
       if(!lastBlob){ reject(new Error('no-audio')); return; }
       var fr=new FileReader();
-      fr.onload=function(){
-        var s=String(fr.result), i=s.indexOf(',');
-        resolve(i>=0?s.slice(i+1):s);
-      };
+      fr.onload=function(){ var s=String(fr.result), i=s.indexOf(','); resolve(i>=0?s.slice(i+1):s); };
       fr.onerror=function(){ reject(fr.error||new Error('read-failed')); };
       fr.readAsDataURL(lastBlob);
     });
   }
-  window.getAudioBase64=getAudioBase64;
-
-  /* ================= أول تحميل ================= */
-  if(savedCode()){ showMain(); } else { showGate(); }
-
-  /* رجّع آخر تسجيل + اللستة */
-  dbAll().then(function(list){
-    renderPending(list);
-    if(list.length){
-      list.sort(function(a,b){ return (b.created||'').localeCompare(a.created||''); });
-      var newest=list[0];
-      sessionMime=newest.mime||'audio/webm'; sessionSecs=newest.secs||0;
-      currentUpid=newest.upid||null;
-      setPlayer(newest.blob,newest.secs,newest.mime,newest.id);
-      stateTxt.textContent='التسجيل جاهز';
-      setStatus('فيه تسجيل مستني الرفع — محفوظ على الجهاز.');
+  function confirmUpload(url,upid){
+    var tries=0,max=10;
+    return new Promise(function(resolve,reject){
+      function go(){
+        tries++;
+        jsonp(url,{check:'1',id:upid},8000).then(function(d){
+          if(d && d.found){ resolve(d); return; }
+          if(tries>=max){ reject(new Error('not-found')); return; }
+          setTimeout(go,3000);
+        },function(){
+          if(tries>=max){ reject(new Error('network')); return; }
+          setTimeout(go,3000);
+        });
+      }
+      go();
+    });
+  }
+  function upload(){
+    if(!lastBlob){ setStatus('مفيش تسجيل يترفع — سجل الأول.','err'); return; }
+    if(!currentUpid){
+      currentUpid=newUpid();
+      if(currentId!==null){ var pid=currentId, up=currentUpid; dbPatch(pid,{upid:up}).then(function(){},function(){}); }
     }
-  },function(){ pendCard.hidden=true; });
+    var upid=currentUpid, recId=currentId, planId=state.planId||'';
+    upBtn.disabled=true; var old=upBtn.textContent; upBtn.textContent='بيترفع…';
+    setStatus('بيرفع التسجيل… استنى شوية.','');
+    getAudioBase64().then(function(b64){
+      return fetch(UPLOAD_URL,{
+        method:'POST', mode:'no-cors',
+        headers:{'Content-Type':'text/plain;charset=utf-8'},
+        body:JSON.stringify({id:upid,name:fileName(),mime:sessionMime,secs:sessionSecs,code:state.code,planId:planId,b64:b64})
+      });
+    }).then(function(){ return confirmUpload(UPLOAD_URL,upid); })
+      .then(function(){
+        setStatus('اترفع ✓','ok');
+        if(recId!==null){ dbDel(recId).then(refreshPending,function(){}); currentId=null; }
+        currentUpid=null;
+        setTimeout(function(){ closeSheet(); loadToday(); },1100);
+      })
+      .catch(function(){
+        setStatus('مش عارف يرفع — جرّب تاني. التسجيل لسه محفوظ على الجهاز.','err');
+      })
+      .then(function(){ upBtn.disabled=false; upBtn.textContent=old; });
+  }
+  upBtn.addEventListener('click',upload);
+
+  /* ================= البداية ================= */
+  if(savedCode()){ showApp(); } else { showGate(); }
 })();
 </script>
 </body>
