@@ -285,10 +285,14 @@ main{flex:1 1 auto;padding:11px 11px 96px;display:flex;flex-direction:column;gap
   function arDate(d){ return DAYS[d.getDay()]+' '+d.getDate()+' '+MONTHS[d.getMonth()]+' '+d.getFullYear(); }
   function tomorrow(){ var d=new Date(); d.setDate(d.getDate()+1); return d; }
   function fmtTime(t){
-    var m=/^(\d{1,2}):(\d{2})/.exec(String(t||'').trim());
-    if(!m) return String(t||'');
-    var h=parseInt(m[1],10), mi=m[2], ap=h<12?'ص':'م', h12=h%12; if(h12===0)h12=12;
-    return h12+':'+mi+' '+ap;
+    var s=lat(String(t||'')).trim();
+    var m=/^(\d{1,2})\s*[:.]\s*(\d{2})\s*(ص|م|am|pm|AM|PM)?\s*$/.exec(s);
+    if(!m) return String(t||'').trim();
+    var h=parseInt(m[1],10), mi=m[2], mark=m[3]?String(m[3]).toLowerCase():'';
+    if(mark==='م'||mark==='pm'){ if(h<12) h+=12; }
+    else if(mark==='ص'||mark==='am'){ if(h===12) h=0; }
+    var h12=h%12; if(h12===0)h12=12;
+    return h12+':'+mi+' '+(h<12?'ص':'م');
   }
   function lat(s){ return String(s==null?'':s).replace(/[٠-٩]/g,function(d){return '٠١٢٣٤٥٦٧٨٩'.indexOf(d);}).replace(/[۰-۹]/g,function(d){return '۰۱۲۳۴۵۶۷۸۹'.indexOf(d);}); }
   function num(v){ var n=parseFloat(lat(v).replace(/[^\d.]/g,'')); return isNaN(n)?0:n; }
@@ -422,9 +426,9 @@ main{flex:1 1 auto;padding:11px 11px 96px;display:flex;flex-direction:column;gap
       var badge = p.done ? '<span class="badge ok">✓ تم</span>' : '<span class="badge">لم يُسجَّل</span>';
       html += '<div class="pcard" data-pid="'+esc(p.planId)+'">'+
         '<div class="phead"><span class="num">'+idx+'</span><div class="cl"><b>'+esc(clientName(p.client))+'</b>'+(clientArea(p.client)?'<span>'+esc(clientArea(p.client))+'</span>':'')+'</div>'+badge+'</div>'+
-        '<div class="f2">'+fld('الجهد',p.grade||'—')+fld('المحتوي',p.content||'—')+'</div>'+
-        '<div class="f2">'+fld('نوع الاسمنت',p.cement||'—')+fld('الكمية',p.qty||'—')+'</div>'+
-        '<div class="f2">'+fld('الوقت',p.time||'—')+fld('طريقة الصب',p.method||'—')+'</div>'+
+        '<div class="f2">'+fld('الجهد',p.grade||'—')+fld('المحتوي',p.content?lat(p.content):'—')+'</div>'+
+        '<div class="f2">'+fld('نوع الاسمنت',p.cement||'—')+fld('الكمية',p.qty?lat(p.qty):'—')+'</div>'+
+        '<div class="f2">'+fld('الوقت',p.time?fmtTime(p.time):'—')+fld('طريقة الصب',p.method||'—')+'</div>'+
         fld('مكان الصب',p.place||'—');
       if(p.done){
         var t=(p.report&&p.report.time)?('تم التسجيل '+fmtTime(p.report.time)):'تم التسجيل';
@@ -496,7 +500,7 @@ main{flex:1 1 auto;padding:11px 11px 96px;display:flex;flex-direction:column;gap
         '<div class="f"><label>اسم العميل</label><input data-k="client" data-i="'+i+'" value="'+esc(p.client)+'" placeholder="اسم العميل"></div>'+
         '<div class="f2">'+
           '<div class="f"><label>الجهد</label><input data-k="grade" data-i="'+i+'" value="'+esc(p.grade)+'" placeholder="250"></div>'+
-          '<div class="f"><label>المحتوي</label><input data-k="content" data-i="'+i+'" value="'+esc(p.content)+'" placeholder="OPC"></div>'+
+          '<div class="f"><label>المحتوي</label><input data-k="content" data-i="'+i+'" value="'+esc(p.content)+'" inputmode="numeric" placeholder="350"></div>'+
         '</div>'+
         '<div class="f2">'+
           '<div class="f"><label>نوع الاسمنت</label><input data-k="cement" data-i="'+i+'" value="'+esc(p.cement)+'" placeholder="أسمنت بورتلاندي"></div>'+
@@ -505,7 +509,7 @@ main{flex:1 1 auto;padding:11px 11px 96px;display:flex;flex-direction:column;gap
         '<div class="f"><label>مكان الصب</label><input data-k="place" data-i="'+i+'" value="'+esc(p.place)+'" placeholder="مكان الصب"></div>'+
         '<div class="f2">'+
           '<div class="f"><label>طريقة الصب</label><input data-k="method" data-i="'+i+'" value="'+esc(p.method)+'" placeholder="مضخة"></div>'+
-          '<div class="f"><label>الوقت</label><input data-k="time" data-i="'+i+'" value="'+esc(p.time)+'" placeholder="7:30 ص"></div>'+
+          '<div class="f"><label>الوقت (اختياري)</label><input data-k="time" data-i="'+i+'" value="'+esc(p.time)+'" placeholder="7:30 ص أو حسب الاستلام"></div>'+
         '</div>'+
         '</div>';
     }
@@ -517,7 +521,13 @@ main{flex:1 1 auto;padding:11px 11px 96px;display:flex;flex-direction:column;gap
     if(!el || !el.getAttribute) return;
     var k=el.getAttribute('data-k'), i=parseInt(el.getAttribute('data-i'),10);
     if(!k || isNaN(i) || !state.plan[i]) return;
-    state.plan[i][k]=el.value;
+    if(k==='qty' || k==='content'){
+      var digits=String(el.value||'').replace(/[^0-9]/g,'');
+      if(digits!==el.value) el.value=digits;
+      state.plan[i][k]=digits;
+    } else {
+      state.plan[i][k]=el.value;
+    }
     var qty=state.plan.reduce(function(a,p){return a+num(p.qty);},0);
     planFootSum.textContent=countAr(state.plan.length)+' · '+qty+' م³';
   });
@@ -556,18 +566,34 @@ main{flex:1 1 auto;padding:11px 11px 96px;display:flex;flex-direction:column;gap
       return {client:p.client,grade:p.grade,content:p.content,cement:p.cement,qty:p.qty,place:p.place,method:p.method,time:p.time};
     })};
 
-    fetch(UPLOAD_URL,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(body)})
+    function done(){ saveBtn.disabled=false; saveBtn.textContent=old; }
+    function applied(list){
+      state.plan=(list||[]).map(function(p){return {planId:p.planId||'',client:p.client,grade:p.grade,content:p.content,cement:p.cement,qty:p.qty,place:p.place,method:p.method,time:p.time};});
+      renderPlan();
+      toast('اتحفظت خطة الصب ✓');
+    }
+
+    var payload=JSON.stringify(body);
+    if(encodeURIComponent(payload).length<5000){
+      // نداء واحد: الحفظ ويرجع الصفوف المحفوظة زي ما اتكتبت
+      jsonp(UPLOAD_URL,{save:'1',data:payload},15000).then(function(d){
+        if(d&&d.ok&&(d.plans||[]).length){ applied(d.plans); }
+        else { toast('مش اتحفظت — جرّب تاني',3600); }
+        done();
+      },function(){ toast('مفيش نت — جرّب تحفظ تاني',3600); done(); });
+      return;
+    }
+
+    // خطة كبيرة أوي على اللينك — نرفعها POST ونقرأ التأكيد
+    fetch(UPLOAD_URL,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:payload})
       .then(function(){ return confirmPlan(pours.length); })
-      .then(function(ok){
-        if(ok){
-          toast('اتحفظت خطة الصب ✓');
-          state.plan=pours.map(function(p){return {planId:p.planId||'',client:p.client,grade:p.grade,content:p.content,cement:p.cement,qty:p.qty,place:p.place,method:p.method,time:p.time};});
-          renderPlan();
-        }
+      .then(function(list){
+        if(list&&list.length){ applied(list); }
         else { toast('مش متأكد إنها اتحفظت — دوس حفظ تاني',3600); }
       },function(){ toast('مفيش نت — جرّب تحفظ تاني',3600); })
-      .then(function(){ saveBtn.disabled=false; saveBtn.textContent=old; });
+      .then(done);
   }
+
 
   function confirmPlan(n){
     var tries=0;
@@ -575,17 +601,18 @@ main{flex:1 1 auto;padding:11px 11px 96px;display:flex;flex-direction:column;gap
       function go(){
         tries++;
         jsonp(UPLOAD_URL,{plans:'1',code:state.code,date:state.planDate||dstr(tomorrow())},9000).then(function(d){
-          if(d && d.ok && (d.plans||[]).length===n){ resolve(true); return; }
-          if(tries>=5){ resolve(false); return; }
+          if(d && d.ok && (d.plans||[]).length===n){ resolve(d.plans||[]); return; }
+          if(tries>=5){ resolve(null); return; }
           setTimeout(go,1800);
         },function(){
-          if(tries>=5){ resolve(false); return; }
+          if(tries>=5){ resolve(null); return; }
           setTimeout(go,1800);
         });
       }
       setTimeout(go,900);
     });
   }
+
   saveBtn.addEventListener('click',savePlan);
 
   /* ================= الدخول ================= */
