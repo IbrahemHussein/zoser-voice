@@ -568,9 +568,10 @@ main{flex:1 1 auto;padding:11px 11px 96px;display:flex;flex-direction:column;gap
 
     function done(){ saveBtn.disabled=false; saveBtn.textContent=old; }
     function applied(list){
-      state.plan=(list||[]).map(function(p){return {planId:p.planId||'',client:p.client,grade:p.grade,content:p.content,cement:p.cement,qty:p.qty,place:p.place,method:p.method,time:p.time};});
+      var n=(list||[]).length;
+      state.plan=[blank()];
       renderPlan();
-      toast('اتحفظت خطة الصب ✓');
+      toast(n>1?('اتحفظت '+countAr(n)+' ✓'):'اتحفظت خطة الصب ✓');
     }
 
     var payload=JSON.stringify(body);
