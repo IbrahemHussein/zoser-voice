@@ -105,6 +105,26 @@ main{flex:1 1 auto;padding:11px 11px 96px;display:flex;flex-direction:column;gap
 .shead b{font-size:14px;font-weight:800;color:var(--navy);flex:1 1 auto}
 .x{font-family:inherit;font-size:18px;line-height:1;color:var(--muted);background:#fff;border:1px solid var(--line);width:30px;height:30px;cursor:pointer;border-radius:0;flex:none}
 .ssub{font-size:11px;color:var(--muted);margin-bottom:11px;line-height:1.7}
+.plisthead{display:flex;align-items:center;justify-content:space-between;margin:2px 2px 7px;font-size:11px;color:var(--muted)}
+.plisthead b{color:var(--navy);font-size:11px;font-weight:700}
+.pitem{margin-bottom:7px}
+.prow{display:flex;align-items:center;gap:9px;border:1px solid var(--line);background:#fff;padding:9px 10px}
+.prow .dot{width:7px;height:7px;border-radius:50%;background:#C9D6E2;flex:none}
+.prow .dot.rep{background:var(--gold-d)}
+.prow .pmain{flex:1;min-width:0}
+.prow .pmain b{display:block;font-size:13.5px;color:var(--navy);font-weight:700;line-height:1.35}
+.prow .pmain span{display:block;font-size:11px;color:var(--muted);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;direction:rtl}
+.prow .pacts2{display:flex;gap:4px;flex:none}
+.prow .pacts2 button{display:flex;align-items:center;justify-content:center;color:var(--muted);background:none;border:0;padding:6px 4px;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.prow .pacts2 button svg{display:block}
+.prow .pacts2 button.danger{color:#B3261E}
+.pitem .pconfirm{margin-top:0;border-top:0}
+.pconfirm{margin-top:9px;border:1px solid #E7C3C0;background:#FDF3F2;padding:9px 10px}
+.pconfirm p{margin:0 0 8px;font-size:11px;color:#8C2F27;line-height:1.7}
+.pconfirm .row{display:flex;gap:8px}
+.pconfirm button{flex:1;padding:8px 0;font-family:inherit;font-size:12px;font-weight:700;cursor:pointer;border:1px solid var(--line);background:#fff;color:var(--navy)}
+.pconfirm button.yes{background:#B3261E;border-color:#B3261E;color:#fff}
+.pcard.saved .badge.rep{background:#EAF1F8;color:var(--navy);border-color:#CBDCEB}
 .shpour{border:1px solid var(--line);background:var(--field);padding:10px 11px;margin:0 0 12px}
 .shpour .pc{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-bottom:7px}
 .shpour .pc b{font-size:15px;color:var(--navy);font-weight:700}
@@ -384,16 +404,31 @@ main{flex:1 1 auto;padding:11px 11px 96px;display:flex;flex-direction:column;gap
     state.planDate=dstr(tomorrow());
     jsonp(UPLOAD_URL,{plans:'1',code:state.code,date:state.planDate},12000).then(function(d){
       if(d && d.ok){
-        state.plan=(d.plans||[]).map(function(p){
-          return {planId:p.planId||'', client:p.client||'', grade:p.grade||'', content:p.content||'', cement:p.cement||'', qty:p.qty||'', place:p.place||'', method:p.method||'', time:p.time||''};
-        });
-        if(!state.plan.length) state.plan=[blank()];
+        state.plan=(d.plans||[]).map(pourFromServer);
+        state.plan.push(blank());
         renderPlan();
       } else { renderPlan(); }
     },function(){ renderPlan(); });
   }
 
-  function blank(){ return {planId:'',client:'',grade:'',content:'',cement:'',qty:'',place:'',method:'',time:''}; }
+  function blank(){ return {planId:'',client:'',grade:'',content:'',cement:'',qty:'',place:'',method:'',time:'',hasReport:false}; }
+
+  function pourFromServer(p){
+    return {planId:p.planId||'', client:p.client||'', grade:p.grade||'', content:p.content||'', cement:p.cement||'',
+            qty:p.qty||'', place:p.place||'', method:p.method||'', time:p.time||'', hasReport:!!p.hasReport};
+  }
+
+  /* بعد الحفظ: نقرأ الخطة من السيرفر تاني — الصبات المحفوظة ككروت + كارت فاضي للجديدة */
+  function refreshPlan(){
+    if(!state.code){ state.plan=[blank()]; renderPlan(); return; }
+    jsonp(UPLOAD_URL,{plans:'1',code:state.code,date:state.planDate||dstr(tomorrow())},12000).then(function(d){
+      if(d && d.ok){
+        state.plan=(d.plans||[]).map(pourFromServer);
+        state.plan.push(blank());
+        renderPlan();
+      } else { state.plan=[blank()]; renderPlan(); }
+    },function(){ state.plan=[blank()]; renderPlan(); });
+  }
 
   /* ================= شاشة صب اليوم ================= */
   function renderToday(){
@@ -495,35 +530,89 @@ main{flex:1 1 auto;padding:11px 11px 96px;display:flex;flex-direction:column;gap
   function renderPlan(){
     if(!state.plan || !state.plan.length) state.plan=[blank()];
     var pours=state.plan;
-    planCount.textContent=countAr(pours.length);
-    var qty=pours.reduce(function(a,p){return a+num(p.qty);},0);
-    planFootSum.textContent=countAr(pours.length)+' · '+qty+' م³';
+    var saved=[], forms=[];
+    for(var k=0;k<pours.length;k++){ (pours[k].planId && !pours[k]._edit ? saved : forms).push(k); }
+
+    var real=pours.filter(function(p){ return String(p.client||'').trim() || p.planId; });
+    planCount.textContent=countAr(real.length);
+    var qty=real.reduce(function(a,p){return a+num(p.qty);},0);
+    planFootSum.textContent=countAr(real.length)+' · '+qty+' م³';
     planFootStation.textContent='تتحفظ للمحطة '+(state.station||'—');
 
     var html='';
-    for(var i=0;i<pours.length;i++){
-      var p=pours[i];
-      html += '<div class="pcard" data-i="'+i+'">'+
-        '<div class="phead"><span class="num">'+(i+1)+'</span><div class="cl"></div>'+
-        (pours.length>1?'<button class="del" type="button" data-del="'+i+'">حذف</button>':'')+'</div>'+
-        '<div class="f"><label>اسم العميل</label><input data-k="client" data-i="'+i+'" value="'+esc(p.client)+'" placeholder="اسم العميل"></div>'+
+
+    if(saved.length){
+      html += '<div class="plisthead"><b>الصبات المحفوظة</b></div>';
+      for(var a=0;a<saved.length;a++){
+        var i=saved[a], p=pours[i];
+        html += '<div class="pitem" data-i="'+i+'">'+
+          '<div class="prow">'+
+            '<span class="dot'+(p.hasReport?' rep':'')+'"></span>'+
+            '<div class="pmain"><b>'+esc(clientName(p.client))+'</b><span>'+esc(rowLine(p))+'</span></div>'+
+            '<div class="pacts2">'+
+              '<button type="button" data-edit="'+i+'" aria-label="تعديل" title="تعديل">'+ICO_EDIT+'</button>'+
+              '<button class="danger" type="button" data-askdel="'+i+'" aria-label="حذف" title="حذف">'+ICO_DEL+'</button>'+
+            '</div>'+
+          '</div>'+
+          '<div class="pconfirm" data-confirm="'+i+'" hidden>'+
+            '<p>'+(p.hasReport?'فيه تقرير متسجل على الصبة دي — التقرير هيفضل في الشيت، الصبة بس اللي هتتشال من الخطة.':'هتتشال من خطة الصب نهائي.')+' متأكد؟</p>'+
+            '<div class="row"><button class="yes" type="button" data-yesdel="'+i+'">حذف</button>'+
+            '<button type="button" data-nodel="'+i+'">إلغاء</button></div>'+
+          '</div>'+
+        '</div>';
+      }
+    }
+
+    for(var b=0;b<forms.length;b++){
+      var fi=forms[b], f=pours[fi];
+      html += '<div class="pcard" data-i="'+fi+'">'+
+        '<div class="phead"><span class="num">'+(b+1)+'</span><div class="cl"></div>'+
+        (f.planId?'<button class="del" type="button" data-cancel="'+fi+'">إلغاء التعديل</button>':((String(f.client||'').trim()||f.grade||f.qty)?'<button class="del" type="button" data-drop="'+fi+'">حذف</button>':''))+
+        '</div>'+
+        '<div class="f"><label>اسم العميل</label><input data-k="client" data-i="'+fi+'" value="'+esc(f.client)+'" placeholder="اسم العميل"></div>'+
         '<div class="f2">'+
-          '<div class="f"><label>الجهد</label><input data-k="grade" data-i="'+i+'" value="'+esc(p.grade)+'" placeholder="250"></div>'+
-          '<div class="f"><label>المحتوي</label><input data-k="content" data-i="'+i+'" value="'+esc(p.content)+'" inputmode="numeric" placeholder="350"></div>'+
+          '<div class="f"><label>الجهد</label><input data-k="grade" data-i="'+fi+'" value="'+esc(f.grade)+'" placeholder="250"></div>'+
+          '<div class="f"><label>المحتوي</label><input data-k="content" data-i="'+fi+'" value="'+esc(f.content)+'" inputmode="numeric" placeholder="350"></div>'+
         '</div>'+
         '<div class="f2">'+
-          '<div class="f"><label>نوع الاسمنت</label><input data-k="cement" data-i="'+i+'" value="'+esc(p.cement)+'" placeholder="أسمنت بورتلاندي"></div>'+
-          '<div class="f"><label>الكمية</label><input data-k="qty" data-i="'+i+'" value="'+esc(p.qty)+'" inputmode="numeric" placeholder="120"></div>'+
+          '<div class="f"><label>نوع الاسمنت</label><input data-k="cement" data-i="'+fi+'" value="'+esc(f.cement)+'" placeholder="أسمنت بورتلاندي"></div>'+
+          '<div class="f"><label>الكمية</label><input data-k="qty" data-i="'+fi+'" value="'+esc(f.qty)+'" inputmode="numeric" placeholder="120"></div>'+
         '</div>'+
-        '<div class="f"><label>مكان الصب</label><input data-k="place" data-i="'+i+'" value="'+esc(p.place)+'" placeholder="مكان الصب"></div>'+
+        '<div class="f"><label>مكان الصب</label><input data-k="place" data-i="'+fi+'" value="'+esc(f.place)+'" placeholder="مكان الصب"></div>'+
         '<div class="f2">'+
-          '<div class="f"><label>طريقة الصب</label><input data-k="method" data-i="'+i+'" value="'+esc(p.method)+'" placeholder="مضخة"></div>'+
-          '<div class="f"><label>الوقت (اختياري)</label><input data-k="time" data-i="'+i+'" value="'+esc(p.time)+'" placeholder="7:30 ص أو حسب الاستلام"></div>'+
+          '<div class="f"><label>طريقة الصب</label><input data-k="method" data-i="'+fi+'" value="'+esc(f.method)+'" placeholder="مضخة"></div>'+
+          '<div class="f"><label>الوقت (اختياري)</label><input data-k="time" data-i="'+fi+'" value="'+esc(f.time)+'" placeholder="7:30 ص أو حسب الاستلام"></div>'+
         '</div>'+
         '</div>';
     }
+
     planList.innerHTML=html;
   }
+
+  var ICO_EDIT='<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4l10-10-4-4L4 16v4z"/><path d="M13.5 6.5l4 4"/></svg>';
+  var ICO_DEL='<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16"/><path d="M9 7V5h6v2"/><path d="M6 7l1 13h10l1-13"/></svg>';
+
+  /* سطر واحد مختصر: الجهد · المحتوي · الكمية · الوقت · الباقي لو فيه مكان */
+  function rowLine(p){
+    var parts=[];
+    if(p.grade) parts.push(p.grade);
+    if(p.content) parts.push(p.content);
+    if(p.qty) parts.push(p.qty+' م³');
+    if(p.time) parts.push(p.time);
+    var extra=[];
+    if(p.cement) extra.push(p.cement);
+    if(p.method) extra.push(p.method);
+    if(p.place) extra.push(p.place);
+    var base=parts.join(' · ');
+    if(extra.length) return base ? (base+' · '+extra.join(' · ')) : extra.join(' · ');
+    return base || '—';
+  }
+
+
+  function fldv(label,val){
+    return '<div class="fldv"><i>'+esc(label)+'</i><b>'+esc(String(val||'').trim()||'—')+'</b></div>';
+  }
+
 
   planList.addEventListener('input',function(e){
     var el=e.target;
@@ -542,14 +631,50 @@ main{flex:1 1 auto;padding:11px 11px 96px;display:flex;flex-direction:column;gap
   });
 
   planList.addEventListener('click',function(e){
-    var b=e.target.closest?e.target.closest('[data-del]'):null;
-    if(!b) return;
-    var i=parseInt(b.getAttribute('data-del'),10);
-    if(isNaN(i)) return;
-    state.plan.splice(i,1);
-    if(!state.plan.length) state.plan=[blank()];
-    renderPlan();
+    var t=e.target;
+    if(!t || !t.closest) return;
+
+    var b=t.closest('[data-edit]');
+    if(b){ var ie=parseInt(b.getAttribute('data-edit'),10); if(!isNaN(ie)&&state.plan[ie]){ state.plan[ie]._edit=true; renderPlan(); window.scrollTo(0,0);} return; }
+
+    b=t.closest('[data-askdel]');
+    if(b){ var ia=parseInt(b.getAttribute('data-askdel'),10); if(!isNaN(ia)){ var box=planList.querySelector('[data-confirm="'+ia+'"]'); if(box) box.hidden=false; } return; }
+
+    b=t.closest('[data-nodel]');
+    if(b){ var ino=parseInt(b.getAttribute('data-nodel'),10); if(!isNaN(ino)){ var bx=planList.querySelector('[data-confirm="'+ino+'"]'); if(bx) bx.hidden=true; } return; }
+
+    b=t.closest('[data-yesdel]');
+    if(b){ var iy=parseInt(b.getAttribute('data-yesdel'),10); if(!isNaN(iy)) askDeletePlan(iy); return; }
+
+    b=t.closest('[data-cancel]');
+    if(b){ var ic=parseInt(b.getAttribute('data-cancel'),10); if(!isNaN(ic)&&state.plan[ic]){ delete state.plan[ic]._edit; renderPlan(); } return; }
+
+    b=t.closest('[data-drop]');
+    if(b){ var id=parseInt(b.getAttribute('data-drop'),10); if(!isNaN(id)){ state.plan.splice(id,1); if(!state.plan.length) state.plan=[blank()]; renderPlan(); } return; }
   });
+
+  function askDeletePlan(i){
+    var p=state.plan[i];
+    if(!p) return;
+    if(!p.planId){ state.plan.splice(i,1); if(!state.plan.length) state.plan=[blank()]; renderPlan(); return; }
+    var box=planList.querySelector('[data-confirm="'+i+'"]');
+    var yes=box?box.querySelector('[data-yesdel]'):null;
+    if(yes){ yes.disabled=true; yes.textContent='بيتشال…'; }
+    jsonp(UPLOAD_URL,{delplan:p.planId},15000).then(function(d){
+      if(d && d.ok){
+        state.plan.splice(i,1);
+        if(!state.plan.length) state.plan=[blank()];
+        renderPlan();
+        toast(d.hadReport?'اتشالت من الخطة — التقرير لسه في الشيت':'اتشالت من الخطة ✓');
+      } else {
+        if(yes){ yes.disabled=false; yes.textContent='حذف'; }
+        toast('مش قادر يشيلها — جرّب تاني',3600);
+      }
+    },function(){
+      if(yes){ yes.disabled=false; yes.textContent='حذف'; }
+      toast('مفيش نت — جرّب تاني',3600);
+    });
+  }
 
   addPourBtn.addEventListener('click',function(){
     if(state.plan.length>=12){ toast('الحد الأقصى 12 صبة في الخطة'); return; }
@@ -566,7 +691,7 @@ main{flex:1 1 auto;padding:11px 11px 96px;display:flex;flex-direction:column;gap
   });
 
   function savePlan(){
-    var pours=state.plan.filter(function(p){ return String(p.client||'').trim(); });
+    var pours=state.plan.filter(function(p){ return String(p.client||'').trim() && (!p.planId || p._edit); });
     if(!pours.length){ toast('اكتب اسم العميل في صبة واحدة على الأقل'); return; }
     if(!state.code){ toast('ادخل بكود المحطة الأول'); return; }
 
@@ -578,9 +703,8 @@ main{flex:1 1 auto;padding:11px 11px 96px;display:flex;flex-direction:column;gap
     function done(){ saveBtn.disabled=false; saveBtn.textContent=old; }
     function applied(list){
       var n=(list||[]).length;
-      state.plan=[blank()];
-      renderPlan();
       toast(n>1?('اتحفظت '+countAr(n)+' ✓'):'اتحفظت الصبة ✓');
+      refreshPlan();
     }
 
     var payload=JSON.stringify(body);
