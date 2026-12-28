@@ -874,13 +874,16 @@ main{flex:1 1 auto;padding:11px 11px 96px;display:flex;flex-direction:column;gap
       go();
     });
   }
+  var uploading=false;
   function upload(){
+    if(uploading) return;
     if(!lastBlob){ setStatus('مفيش تسجيل يترفع — سجل الأول.','err'); return; }
     if(!currentUpid){
       currentUpid=newUpid();
       if(currentId!==null){ var pid=currentId, up=currentUpid; dbPatch(pid,{upid:up}).then(function(){},function(){}); }
     }
     var upid=currentUpid, recId=currentId, planId=state.planId||'';
+    uploading=true;
     upBtn.disabled=true; var old=upBtn.textContent; upBtn.textContent='بيترفع…';
     setStatus('بيرفع التسجيل… استنى شوية.','');
     getAudioBase64().then(function(b64){
@@ -899,7 +902,7 @@ main{flex:1 1 auto;padding:11px 11px 96px;display:flex;flex-direction:column;gap
       .catch(function(){
         setStatus('مش عارف يرفع — جرّب تاني. التسجيل لسه محفوظ على الجهاز.','err');
       })
-      .then(function(){ upBtn.disabled=false; upBtn.textContent=old; });
+      .then(function(){ uploading=false; upBtn.disabled=false; upBtn.textContent=old; });
   }
   upBtn.addEventListener('click',upload);
 
