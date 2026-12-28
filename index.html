@@ -389,28 +389,18 @@ main{flex:1 1 auto;padding:11px 11px 96px;display:flex;flex-direction:column;gap
 
   /* ================= تحميل البيانات ================= */
   /* ====== تشغيل التحليل من غير أي trigger: الصفحة بتطلب من السيرفر يشتغل ====== */
-  var kickBusy=false, pollTimer=null, kickedThisLoad=false;
+  var kickBusy=false, kickedThisLoad=false;
   function fireKick(n){
     if(kickBusy) return;
     kickBusy=true;
     var url=UPLOAD_URL+'?kick=1&n='+(n||1)+'&t='+Date.now();
     fetch(url,{mode:'no-cors'}).then(function(){ kickBusy=false; },function(){ kickBusy=false; });
   }
-  function pollPending(){
-    if(pollTimer) return;
-    var tries=0;
-    pollTimer=setInterval(function(){
-      tries++;
-      if(tries>24){ clearInterval(pollTimer); pollTimer=null; return; }
-      if(tries%4===0) fireKick(1);
-      loadToday();
-    },8000);
-  }
+
   function maybeKickStuck(){
     var plans=(state.today&&state.today.plans)||[];
     var stuck=plans.some(function(p){ return p.report && String(p.report.status||'')==='قيد التحليل'; });
     if(stuck && !kickedThisLoad){ kickedThisLoad=true; fireKick(1); }
-    if(!stuck && pollTimer){ clearInterval(pollTimer); pollTimer=null; }
   }
 
   function loadToday(){
@@ -1006,23 +996,7 @@ main{flex:1 1 auto;padding:11px 11px 96px;display:flex;flex-direction:column;gap
       fr.readAsDataURL(lastBlob);
     });
   }
-  function confirmUpload(url,upid){
-    var tries=0,max=10;
-    return new Promise(function(resolve,reject){
-      function go(){
-        tries++;
-        jsonp(url,{check:'1',id:upid},8000).then(function(d){
-          if(d && d.found){ resolve(d); return; }
-          if(tries>=max){ reject(new Error('not-found')); return; }
-          setTimeout(go,3000);
-        },function(){
-          if(tries>=max){ reject(new Error('network')); return; }
-          setTimeout(go,3000);
-        });
-      }
-      go();
-    });
-  }
+
   var uploading=false;
   function upload(){
     if(uploading) return;
@@ -1041,13 +1015,15 @@ main{flex:1 1 auto;padding:11px 11px 96px;display:flex;flex-direction:column;gap
         headers:{'Content-Type':'text/plain;charset=utf-8'},
         body:JSON.stringify({id:upid,name:fileName(),mime:sessionMime,secs:sessionSecs,code:state.code,planId:planId,b64:b64})
       });
-    }).then(function(){ return confirmUpload(UPLOAD_URL,upid); })
-      .then(function(){
+    }).then(function(){
         setStatus('اترفع ✓','ok');
         if(recId!==null){ dbDel(recId).then(refreshPending,function(){}); currentId=null; }
         currentUpid=null;
+        // مفيش لوب تأكيد — التحليل بيبدأ فورًا في الخلفية والشاشة بتتحدث لوحدها
         fireKick(1);
-        setTimeout(function(){ closeSheet(); loadToday(); pollPending(); },1100);
+        setTimeout(function(){ closeSheet(); loadToday(); },900);
+        setTimeout(function(){ fireKick(1); loadToday(); },45000);
+        setTimeout(function(){ loadToday(); },95000);
       })
       .catch(function(){
         setStatus('مش عارف يرفع — جرّب تاني. التسجيل لسه محفوظ على الجهاز.','err');
