@@ -105,6 +105,13 @@ main{flex:1 1 auto;padding:11px 11px 96px;display:flex;flex-direction:column;gap
 .shead b{font-size:14px;font-weight:800;color:var(--navy);flex:1 1 auto}
 .x{font-family:inherit;font-size:18px;line-height:1;color:var(--muted);background:#fff;border:1px solid var(--line);width:30px;height:30px;cursor:pointer;border-radius:0;flex:none}
 .ssub{font-size:11px;color:var(--muted);margin-bottom:11px;line-height:1.7}
+.shpour{border:1px solid var(--line);background:var(--field);padding:10px 11px;margin:0 0 12px}
+.shpour .pc{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-bottom:7px}
+.shpour .pc b{font-size:15px;color:var(--navy);font-weight:700}
+.shpour .pc span{font-size:11px;color:var(--muted)}
+.shpour .pg{display:flex;flex-wrap:wrap;gap:5px 16px;font-size:11px;color:var(--muted)}
+.shpour .pg i{font-style:normal;display:block;font-size:10px}
+.shpour .pg b{display:block;font-size:12px;color:var(--navy);font-weight:700;margin-top:1px}
 .recbtn{width:78px;height:78px;border-radius:50%;border:2px solid var(--gold-d);background:linear-gradient(180deg,#FFC959 0%,#F9AE36 60%,#F0A020 100%);color:#173F62;margin:4px auto 0;display:flex;align-items:center;justify-content:center;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .recbtn.on{background:#B3261E;border-color:#B3261E}
 .recbtn svg{width:32px;height:32px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
@@ -200,6 +207,7 @@ main{flex:1 1 auto;padding:11px 11px 96px;display:flex;flex-direction:column;gap
   <div class="sheet">
     <div class="shead"><b id="shTitle">تقرير الصبة</b><button class="x" id="shClose" type="button">×</button></div>
     <div class="ssub" id="shSub"></div>
+    <div id="shPour" class="shpour" hidden></div>
 
     <button id="recBtn" class="recbtn" type="button">
       <svg id="recIcon" viewBox="0 0 24 24"><path d="M12 3a3 3 0 0 1 3 3v6a3 3 0 0 1-6 0V6a3 3 0 0 1 3-3z"/><path d="M5 11a7 7 0 0 0 14 0"/><path d="M12 18v3"/><path d="M8.5 21h7"/></svg>
@@ -255,6 +263,7 @@ main{flex:1 1 auto;padding:11px 11px 96px;display:flex;flex-direction:column;gap
       gateMsg=document.getElementById('gateMsg'), toastEl=document.getElementById('toast'),
       sheet=document.getElementById('sheet'), sheetBg=document.getElementById('sheetBg'),
       shClose=document.getElementById('shClose'), shTitle=document.getElementById('shTitle'), shSub=document.getElementById('shSub'),
+      shPour=document.getElementById('shPour'),
       recBtn=document.getElementById('recBtn'), recIcon=document.getElementById('recIcon'),
       recTime=document.getElementById('recTime'), recState=document.getElementById('recState'),
       wave=document.getElementById('wave'), errBox=document.getElementById('err'),
@@ -808,7 +817,19 @@ main{flex:1 1 auto;padding:11px 11px 96px;display:flex;flex-direction:column;gap
     state.planId=planId||'';
     state.planLabel = p ? (clientName(p.client)+' · '+(p.grade||'')+(p.content?' '+p.content:'')) : '';
     shTitle.textContent='تقرير الصبة';
-    shSub.textContent = p ? (clientName(p.client)+((p.grade||p.content)?' · '+[p.grade,p.content].filter(Boolean).join(' '):'')+(p.place?' · '+p.place:'')) : 'اتكلم عن الصبة بالتفصيل';
+    shSub.textContent = p ? 'التقرير بيتسجل على الصبة دي' : 'اتكلم عن الصبة بالتفصيل';
+    if(p){
+      var cells='';
+      function cell(lab,val){ return val?('<div><i>'+lab+'</i><b>'+esc(val)+'</b></div>'):''; }
+      cells += cell('الجهد',p.grade)+cell('المحتوي',p.content)+cell('نوع الاسمنت',p.cement)+
+               cell('الكمية',p.qty?p.qty+' م³':'')+cell('الوقت',p.time)+cell('طريقة الصب',p.method)+
+               cell('مكان الصب',p.place);
+      shPour.innerHTML='<div class="pc"><b>'+esc(clientName(p.client))+'</b><span>'+esc(state.station||'')+'</span></div>'+
+                       (cells?'<div class="pg">'+cells+'</div>':'');
+      shPour.hidden=false;
+    } else {
+      shPour.innerHTML=''; shPour.hidden=true;
+    }
     hideErr(); clearPlayer(); refreshPending();
     sheet.hidden=false;
     document.body.style.overflow='hidden';
