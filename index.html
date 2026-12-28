@@ -125,6 +125,11 @@ main{flex:1 1 auto;padding:11px 11px 96px;display:flex;flex-direction:column;gap
 .pconfirm button{flex:1;padding:8px 0;font-family:inherit;font-size:12px;font-weight:700;cursor:pointer;border:1px solid var(--line);background:#fff;color:var(--navy)}
 .pconfirm button.yes{background:#B3261E;border-color:#B3261E;color:#fff}
 .pcard.saved .badge.rep{background:#EAF1F8;color:var(--navy);border-color:#CBDCEB}
+.addrow{display:block}
+.addrow .addrep{width:100%;height:50px;padding:0;margin-top:9px;display:flex;align-items:center;justify-content:center;gap:8px;font-size:14.5px;font-weight:800}
+.writebtn{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;height:38px;padding:0;margin:0;border:1px solid #123454;border-top:0;background:var(--field);color:var(--navy);font-family:inherit;font-size:12.5px;font-weight:800;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.writebtn:active{background:#E8EFF6}
+.tarea{width:100%;box-sizing:border-box;border:1px solid var(--line);background:var(--field);padding:10px;font-family:inherit;font-size:14px;color:var(--navy);line-height:1.8;resize:vertical;min-height:140px}
 .shpour{border:1px solid var(--line);background:var(--field);padding:10px 11px;margin:0 0 12px}
 .shpour .pc{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-bottom:7px}
 .shpour .pc b{font-size:15px;color:var(--navy);font-weight:700}
@@ -191,7 +196,7 @@ main{flex:1 1 auto;padding:11px 11px 96px;display:flex;flex-direction:column;gap
         <div class="stats" id="stats"></div>
         <div class="chips" id="chips" style="margin:10px 0"></div>
         <div id="todayList" style="display:flex;flex-direction:column;gap:9px"></div>
-        <div class="hint" id="todayHint">التقرير صوتي: دوس «أضف التقرير» واتكلم</div>
+        <div class="hint" id="todayHint">صوتي: دوس «أضف التقرير» واتكلم · مكتوب: «أو اكتب التقرير»</div>
       </section>
 
       <section id="scrPlan" style="display:none">
@@ -260,6 +265,16 @@ main{flex:1 1 auto;padding:11px 11px 96px;display:flex;flex-direction:column;gap
   </div>
 </div>
 
+<div id="tsheet" class="sheetwrap" hidden>
+  <div class="sheetbg" id="tsBg"></div>
+  <div class="sheet">
+    <div class="shead"><b id="tsTitle">تقرير مكتوب</b><button class="x" id="tsClose" type="button">×</button></div>
+    <div class="ssub" id="tsSub"></div>
+    <textarea id="tsText" class="tarea" placeholder="اكتب التقرير هنا…"></textarea>
+    <button id="tsSave" class="btn primary" type="button" style="margin-top:10px">✓ حفظ التقرير</button>
+  </div>
+</div>
+
 <div id="toast" class="toast" hidden></div>
 
 <script>
@@ -284,6 +299,9 @@ main{flex:1 1 auto;padding:11px 11px 96px;display:flex;flex-direction:column;gap
       sheet=document.getElementById('sheet'), sheetBg=document.getElementById('sheetBg'),
       shClose=document.getElementById('shClose'), shTitle=document.getElementById('shTitle'), shSub=document.getElementById('shSub'),
       shPour=document.getElementById('shPour'),
+      tsheet=document.getElementById('tsheet'), tsText=document.getElementById('tsText'),
+      tsSave=document.getElementById('tsSave'), tsClose=document.getElementById('tsClose'),
+      tsBg=document.getElementById('tsBg'), tsSub=document.getElementById('tsSub'), tsTitle=document.getElementById('tsTitle'),
       recBtn=document.getElementById('recBtn'), recIcon=document.getElementById('recIcon'),
       recTime=document.getElementById('recTime'), recState=document.getElementById('recState'),
       wave=document.getElementById('wave'), errBox=document.getElementById('err'),
@@ -493,11 +511,15 @@ main{flex:1 1 auto;padding:11px 11px 96px;display:flex;flex-direction:column;gap
         var t=(p.report&&p.report.time)?('تم التسجيل '+fmtTime(p.report.time)):'تم التسجيل';
         html += '<div class="doneline"><span class="ok">✓ '+esc(t)+'</span>'+
           (p.report&&p.report.fileId ? '<button class="play" type="button" data-play="'+esc(p.report.fileId)+'">▶ اسمع التقرير</button>' : '')+
-          '</div><div data-audiobox="'+esc(p.planId)+'"></div>';
+          '</div>';
+        html += '<div data-audiobox="'+esc(p.planId)+'"></div>';
       } else {
-        html += '<button class="addrep" type="button" data-add="'+esc(p.planId)+'">'+
+        html += '<div class="addrow"><button class="addrep" type="button" data-add="'+esc(p.planId)+'">'+
           '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3a3 3 0 0 1 3 3v6a3 3 0 0 1-6 0V6a3 3 0 0 1 3-3z"/><path d="M5 11a7 7 0 0 0 14 0"/><path d="M12 18v3"/><path d="M8.5 21h7"/></svg>'+
-          'أضف التقرير</button>';
+          'أضف التقرير</button>'+
+          '<button class="writebtn" type="button" data-write="'+esc(p.planId)+'">'+
+          '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>'+
+          'أو اكتب التقرير</button></div>';
       }
       html += '</div>';
     }
@@ -522,8 +544,40 @@ main{flex:1 1 auto;padding:11px 11px 96px;display:flex;flex-direction:column;gap
     var t=e.target;
     var addBtn=t.closest?t.closest('[data-add]'):null;
     if(addBtn){ openSheet(addBtn.getAttribute('data-add')); return; }
+    var wBtn=t.closest?t.closest('[data-write]'):null;
+    if(wBtn){ openWrite(wBtn.getAttribute('data-write')); return; }
     var playBtn=t.closest?t.closest('[data-play]'):null;
     if(playBtn){ toggleAudio(playBtn); return; }
+  });
+
+  var tsPlanId=null;
+  function openWrite(planId){
+    var p=null, plans=(state.today&&state.today.plans)||[];
+    for(var i=0;i<plans.length;i++) if(plans[i].planId===planId) p=plans[i];
+    if(p && p.done) return;                 // الصبة اللي اتسجلت خلاص — مفيش تعديل عليها
+    tsPlanId=planId||'';
+    tsTitle.textContent='تقرير مكتوب';
+    tsSub.textContent=p?(clientName(p.client)+(p.time?' · '+fmtTime(p.time):'')):'';
+    tsText.value='';
+    tsheet.hidden=false; document.body.style.overflow='hidden';
+    setTimeout(function(){ try{ tsText.focus(); }catch(e){} },200);
+  }
+  function closeWrite(){ tsheet.hidden=true; document.body.style.overflow=''; tsPlanId=null; }
+  if(tsClose) tsClose.addEventListener('click',closeWrite);
+  if(tsBg) tsBg.addEventListener('click',closeWrite);
+  if(tsSave) tsSave.addEventListener('click',function(){
+    var txt=String(tsText.value||'').trim();
+    if(!txt){ toast('اكتب التقرير الأول'); return; }
+    if(!state.code){ toast('ادخل بكود المحطة الأول'); return; }
+    tsSave.disabled=true; var old=tsSave.textContent; tsSave.textContent='بيتحفظ…';
+    jsonp(UPLOAD_URL,{text:'1',data:JSON.stringify({code:state.code,planId:tsPlanId,text:txt})},15000).then(function(d){
+      tsSave.disabled=false; tsSave.textContent=old;
+      if(d&&d.ok){ closeWrite(); toast('اتحفظ التقرير ✓'); loadToday(); }
+      else { toast('مش اتحفظ — جرّب تاني',3600); }
+    },function(){
+      tsSave.disabled=false; tsSave.textContent=old;
+      toast('مفيش نت — جرّب تاني',3600);
+    });
   });
 
   function toggleAudio(btn){
