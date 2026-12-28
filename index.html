@@ -388,10 +388,35 @@ main{flex:1 1 auto;padding:11px 11px 96px;display:flex;flex-direction:column;gap
   function countAr(n){ return n+' '+(n===1?'صبة':(n===2?'صبتين':(n<=10?'صبات':'صبة'))); }
 
   /* ================= تحميل البيانات ================= */
+  /* ====== تشغيل التحليل من غير أي trigger: الصفحة بتطلب من السيرفر يشتغل ====== */
+  var kickBusy=false, pollTimer=null, kickedThisLoad=false;
+  function fireKick(n){
+    if(kickBusy) return;
+    kickBusy=true;
+    var url=UPLOAD_URL+'?kick=1&n='+(n||1)+'&t='+Date.now();
+    fetch(url,{mode:'no-cors'}).then(function(){ kickBusy=false; },function(){ kickBusy=false; });
+  }
+  function pollPending(){
+    if(pollTimer) return;
+    var tries=0;
+    pollTimer=setInterval(function(){
+      tries++;
+      if(tries>24){ clearInterval(pollTimer); pollTimer=null; return; }
+      if(tries%4===0) fireKick(1);
+      loadToday();
+    },8000);
+  }
+  function maybeKickStuck(){
+    var plans=(state.today&&state.today.plans)||[];
+    var stuck=plans.some(function(p){ return p.report && String(p.report.status||'')==='قيد التحليل'; });
+    if(stuck && !kickedThisLoad){ kickedThisLoad=true; fireKick(1); }
+    if(!stuck && pollTimer){ clearInterval(pollTimer); pollTimer=null; }
+  }
+
   function loadToday(){
     if(!state.code) return;
     jsonp(UPLOAD_URL,{today:'1',code:state.code},12000).then(function(d){
-      if(d && d.ok){ state.today=d; if(state.screen==='today'){ hdrSub.textContent=arDate(new Date())+' · '+countAr((d.plans||[]).length); } renderToday(); }
+      if(d && d.ok){ state.today=d; if(state.screen==='today'){ hdrSub.textContent=arDate(new Date())+' · '+countAr((d.plans||[]).length); } renderToday(); maybeKickStuck(); }
       else { statsEl.innerHTML=''; chipsEl.innerHTML=''; todayHint.style.display='none'; todayList.innerHTML='<div class="empty"><b>مش قادر يجيب صبات النهاردة</b><span>اتأكد من النت وجرّب تحديث الصفحة.</span></div>'; }
     },function(){
       statsEl.innerHTML=''; chipsEl.innerHTML=''; todayHint.style.display='none';
@@ -1021,7 +1046,8 @@ main{flex:1 1 auto;padding:11px 11px 96px;display:flex;flex-direction:column;gap
         setStatus('اترفع ✓','ok');
         if(recId!==null){ dbDel(recId).then(refreshPending,function(){}); currentId=null; }
         currentUpid=null;
-        setTimeout(function(){ closeSheet(); loadToday(); },1100);
+        fireKick(1);
+        setTimeout(function(){ closeSheet(); loadToday(); pollPending(); },1100);
       })
       .catch(function(){
         setStatus('مش عارف يرفع — جرّب تاني. التسجيل لسه محفوظ على الجهاز.','err');
