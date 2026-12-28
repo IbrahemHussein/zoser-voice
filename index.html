@@ -572,7 +572,7 @@ main{flex:1 1 auto;padding:11px 11px 96px;display:flex;flex-direction:column;gap
 
     saveBtn.disabled=true; var old=saveBtn.textContent; saveBtn.textContent='بيتحفظ…';
     var body={kind:'plan',code:state.code,date:state.planDate||dstr(tomorrow()),pours:pours.map(function(p){
-      return {client:p.client,grade:p.grade,content:p.content,cement:p.cement,qty:p.qty,place:p.place,method:p.method,time:p.time};
+      return {planId:p.planId||'',client:p.client,grade:p.grade,content:p.content,cement:p.cement,qty:p.qty,place:p.place,method:p.method,time:p.time};
     })};
 
     function done(){ saveBtn.disabled=false; saveBtn.textContent=old; }
@@ -580,7 +580,7 @@ main{flex:1 1 auto;padding:11px 11px 96px;display:flex;flex-direction:column;gap
       var n=(list||[]).length;
       state.plan=[blank()];
       renderPlan();
-      toast(n>1?('اتحفظت '+countAr(n)+' ✓'):'اتحفظت خطة الصب ✓');
+      toast(n>1?('اتحفظت '+countAr(n)+' ✓'):'اتحفظت الصبة ✓');
     }
 
     var payload=JSON.stringify(body);
