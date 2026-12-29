@@ -164,7 +164,7 @@ input[type=date],input[type=time]{text-align:right}
   var URL_ = 'https://script.google.com/macros/s/AKfycbxAxgWRW8UkIwaHRbtUVznt-V1q8NzbXnWLrwWu9YeGyKjIijJ3AO0sWeMRPey_AQMM/exec';
   var LS_CODE = 'zoser_op_code', LS_NAME = 'zoser_op_name';
 
-  var S = { code: '', station: '', name: '', screen: '', pours: [], lists: {}, counts: { open: 0, closedToday: 0, avgMin: 0 }, plan: null, bons: [], faults: { open: [], closed: [] }, faultPlan: null, busy: false };
+  var S = { code: '', station: '', name: '', screen: '', pours: [], lists: {}, counts: { open: 0, closedToday: 0, avgMin: 0 }, plan: null, bons: [], faults: { open: [], closed: [] }, faultPlan: null, remaining: null, planQty: 0, locked: false, busy: false };
 
   var F = {
     date:            { h: 'التاريخ', t: 'date' },
@@ -375,9 +375,11 @@ input[type=date],input[type=time]{text-align:right}
       var html = '<div class="plist">';
       for (var p = 0; p < pours.length; p++) {
         var x = pours[p];
-        var chip = Number(x.bons) > 0
-          ? '<span class="bchip">' + x.bons + ' بون · ' + num(x.bonQty, 1) + ' م³</span>'
-          : '<span class="bchip none">لم يُسجَّل</span>';
+        var chip = x.locked
+          ? '<span class="bchip none">الكمية اتقفلت</span>'
+          : (Number(x.bons) > 0
+            ? '<span class="bchip">' + x.bons + ' بون · ' + num(x.bonQty, 1) + ' م³</span>'
+            : '<span class="bchip none">لم يُسجَّل</span>');
         html += '<div class="pour" data-pour="' + esc(x.planId) + '">' +
           '<div class="t"><b>' + esc(ptitle(x.client || '—', x.place)) + '</b>' + chip + '</div>' +
           '<div class="mix">' +
@@ -416,6 +418,9 @@ input[type=date],input[type=time]{text-align:right}
       if (!r || !r.ok) { toast('مش قادر أجيب بونات الصبة', true); return; }
       S.plan = findPour(planId);
       S.bons = r.bons || [];
+      S.planQty = Number(r.planQty) || 0;
+      S.remaining = (r.remaining === undefined || r.remaining === null) ? null : Number(r.remaining);
+      S.locked = !!r.locked;
       renderPour(r.qty || 0);
     }, function () { busy(false); toast('مفيش نت', true); });
   }
@@ -449,12 +454,21 @@ input[type=date],input[type=time]{text-align:right}
         ? 'مجموع البونات زاد عن المخطط بـ ' + num(sumQty - planQty, 1) + ' م³ — الكمية المخططة مرجع بس، مفيش منع.'
         : 'باقي ' + num(planQty - sumQty, 1) + ' م³ من المخطط.') + '</div>';
     }
+    if (S.locked) {
+      html = '<div class="warnbar">الكمية اتقفلت على المخطط (' + num(S.planQty, 0) + ' م³) — كلم مدير المحطة لو محتاج تزوّد.</div>' + html;
+    }
     $('main').innerHTML = html;
     $('actions').innerHTML =
-      '<button class="btn primary" id="addBon">+ بون تاني</button>' +
+      (S.locked
+        ? '<button class="btn" id="addBon" disabled style="background:#EEF2F6;border:1px solid var(--line);color:#8A9AAB">الكمية اتقفلت على المخطط</button>'
+        : '<button class="btn primary" id="addBon">+ بون تاني</button>') +
       '<button class="btn" id="addFaultFromPour" style="background:#fff;border:1px solid var(--line);color:var(--navy)">تسجيل عطل على الصبة</button>' +
       '<button class="btn ghost" id="backPours">رجوع للصبات</button>';
-    $('addBon').onclick = function () { renderForm(p); };
+    if (S.locked) {
+      $('addBon').onclick = function () { toast('الكمية اتقفلت على المخطط (' + num(S.planQty, 0) + ' م³) — كلم مدير المحطة', true); };
+    } else {
+      $('addBon').onclick = function () { renderForm(p); };
+    }
     $('addFaultFromPour').onclick = function () { S.faultPlan = p; renderFaultForm(); };
     $('backPours').onclick = function () { load(); };
   }
@@ -486,6 +500,14 @@ input[type=date],input[type=time]{text-align:right}
     return '<label class="f"><span class="lb">' + f.h + tag + '</span>' + inp + '</label>';
   }
 
+  function maxQtyNow() {
+    var cap = 10;
+    if (S.remaining !== null && S.remaining !== undefined && S.plan && Number(S.plan.qty) > 0) {
+      cap = Math.min(10, Number(S.remaining));
+    }
+    return cap;
+  }
+
   function renderForm(plan) {
     S.screen = 'form';
     renderBar(); renderTabs('bon');
@@ -494,6 +516,7 @@ input[type=date],input[type=time]{text-align:right}
     $('strip').innerHTML = '';
     var p = plan || null;
     var locked = { customer: !!p, grade: !!p, content: !!p };
+    var maxQ = maxQtyNow();
     var vals = {
       customer: p ? (p.client || '') : '',
       grade: p ? (p.grade || '') : '',
@@ -536,6 +559,14 @@ input[type=date],input[type=time]{text-align:right}
       html += '<div class="card"><h2>' + grp.t + '</h2><div class="body">' + rowsHtml + '</div></div>';
     }
     $('main').innerHTML = html;
+    var qtyEl = $('f_qty');
+    if (qtyEl) {
+      qtyEl.setAttribute('placeholder', 'حتى ' + num(maxQ, 0));
+      var hint = document.createElement('div');
+      hint.style.cssText = 'font-size:9.5px;color:#647A90;margin-top:4px';
+      hint.textContent = 'الباقي على الصبة ' + num(S.remaining === null ? maxQ : S.remaining, 0) + ' م³ · البون الواحد بحد أقصى ' + num(maxQ, 0) + ' م³';
+      if (qtyEl.parentNode && qtyEl.parentNode.parentNode) qtyEl.parentNode.parentNode.appendChild(hint);
+    }
     $('actions').innerHTML =
       '<button class="btn primary" id="saveBon">حفظ البون</button>' +
       '<button class="btn" id="saveNext" style="background:#fff;border:1px solid var(--line);color:var(--navy)">حفظ وإضافة بون تاني</button>' +
@@ -568,6 +599,13 @@ input[type=date],input[type=time]{text-align:right}
     var qn = Number(String(d.qty || '').replace(',', '.'));
     if (!(qn > 0)) { toast('الكمية مطلوبة', true); return; }
     if (qn > 10) { toast('الكمية ' + d.qty + ' م³ أكبر من سعة الخلاطة (10 م³) — راجع الرقم', true); return; }
+    var maxQ = maxQtyNow();
+    if (d.planId && S.remaining !== null && S.remaining !== undefined && qn > maxQ) {
+      toast(S.remaining <= 0
+        ? 'الكمية اتقفلت على المخطط — كلم مدير المحطة'
+        : 'الباقي على الصبة ' + num(S.remaining, 0) + ' م³ بس', true);
+      return;
+    }
     d.code = S.code;
     d.planId = S.plan ? S.plan.planId : '';
     if (!d.operator) d.operator = S.name;
@@ -577,6 +615,8 @@ input[type=date],input[type=time]{text-align:right}
       if (!r || !r.ok) {
         if (r && r.error === 'bon-dup') toast('رقم البون ' + (r.bonNo || '') + ' مسجل قبل كده', true);
         else if (r && r.error === 'qty-over') toast('الكمية أكبر من سعة الخلاطة (10 م³) — راجع الرقم', true);
+        else if (r && r.error === 'plan-locked') toast('الكمية اتقفلت على المخطط (' + num(r.planQty, 0) + ' م³) — كلم مدير المحطة', true);
+        else if (r && r.error === 'plan-over') toast('الباقي على الصبة ' + num(r.remaining, 0) + ' م³ بس', true);
         else toast('مش اتحفظ — جرّب تاني', true);
         return;
       }
