@@ -180,8 +180,8 @@ input[type=date],input[type=time]{text-align:right}
     loadTime:        { h: 'توقيت التحميل', t: 'auto' },
     driver:          { h: 'اسم السائق', t: 'list', ph: 'اسم السائق' },
     pumpCode:        { h: 'كود المضخة', t: 'list', ph: 'P3' },
-    operator:        { h: 'اسم المشغل', t: 'list', ph: 'اسم المشغل' },
-    stationOperator: { h: 'مشغل المحطة', t: 'list', ph: 'مشغل المحطة' },
+    operator:        { h: 'مشغل المحطة', t: 'list', ph: 'اسم مشغل المحطة' },
+    stationOperator: { h: 'مشغل المضخة', t: 'list', ph: 'اسم مشغل المضخة' },
     pourSite:        { h: 'موقع الصب', t: 'list', ph: 'الموقع' },
     elementName:     { h: 'اسم العنصر', t: 'list', ph: 'بلاطة السقف' },
     labTech:         { h: 'فني المعمل', t: 'list', ph: 'فني المعمل' },
@@ -662,7 +662,7 @@ input[type=date],input[type=time]{text-align:right}
               '<span><i>التصنيف</i><b>' + esc(f.cat) + '</b></span>' +
               '<span><i>نوع العطل</i><b>' + esc(f.faultType || '—') + '</b></span>' +
               '<span><i>الخلاطة أو المضخة</i><b>' + esc(f.equip || '—') + '</b></span>' +
-              '<span><i>المشغل</i><b>' + esc(f.operator || '—') + '</b></span>' +
+              '<span><i>مشغل المحطة</i><b>' + esc(f.operator || '—') + '</b></span>' +
               (f.pour ? '<span><i>الصبة</i><b>' + esc(f.pour) + '</b></span>' : '') +
             '</div>' +
             (f.desc ? '<div class="muted" style="text-align:right;margin-top:6px">' + esc(f.desc) + '</div>' : '') +
@@ -681,7 +681,7 @@ input[type=date],input[type=time]{text-align:right}
               '<span><i>نوع العطل</i><b>' + esc(g2.faultType || '—') + '</b></span>' +
               '<span><i>الخلاطة أو المضخة</i><b>' + esc(g2.equip || '—') + '</b></span>' +
               (g2.pour ? '<span><i>الصبة</i><b>' + esc(g2.pour) + '</b></span>' : '') +
-              '<span><i>المشغل</i><b>' + esc(g2.operator || '—') + '</b></span>' +
+              '<span><i>مشغل المحطة</i><b>' + esc(g2.operator || '—') + '</b></span>' +
               '<span><i>من</i><b>' + esc(g2.startedAt) + '</b></span>' +
               '<span><i>إلى</i><b>' + esc(g2.solvedAt || '—') + '</b></span>' +
             '</div>' +
@@ -721,7 +721,7 @@ input[type=date],input[type=time]{text-align:right}
     var cats = listFor('cat', 'تصنيف العطل');
     var types = listFor('faultType', 'نوع العطل');
     var equips = (listFor('mixerNo', 'رقم الخلاطة')).concat(listFor('pumpCode', 'كود المضخة'));
-    var ops = listFor('operator', 'اسم المشغل');
+    var ops = listFor('operator', 'مشغل المحطة');
 
     // الصبة: مقفولة لو الفورم اتفتح من صبة، واختيارية لو من تاب الأعطال
     var pourField;
@@ -751,7 +751,7 @@ input[type=date],input[type=time]{text-align:right}
         '</div>' +
         pourField +
         '<label class="f"><span class="lb">الخلاطة أو المضخة</span><input id="g_equip" list="dl_equip" placeholder="رقم الخلاطة أو كود المضخة">' + dl('dl_equip', equips) + '</label>' +
-        '<label class="f"><span class="lb">المشغل</span><input id="g_operator" list="dl_gop" placeholder="اسم المشغل" value="' + esc(S.name || '') + '">' + dl('dl_gop', ops) + '</label>' +
+        '<label class="f"><span class="lb">مشغل المحطة</span><input id="g_operator" list="dl_gop" placeholder="اسم مشغل المحطة" value="' + esc(S.name || '') + '">' + dl('dl_gop', ops) + '</label>' +
         '<label class="f"><span class="lb">وقت العطل</span><input type="datetime-local" id="g_start" value="' + nowDT() + '"></label>' +
         '<label class="f"><span class="lb">الوصف</span><input id="g_desc" placeholder="إيه اللي حصل"></label>' +
       '</div></div>';
