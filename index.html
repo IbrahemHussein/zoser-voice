@@ -504,11 +504,11 @@ main{flex:1 1 auto;padding:11px 11px 96px;display:flex;flex-direction:column;gap
     },function(){ renderPlan(); });
   }
 
-  function blank(){ return {planId:'',client:'',grade:'',content:'',cement:'',qty:'',place:'',method:'',time:'',hasReport:false}; }
+  function blank(){ return {planId:'',client:'',grade:'',content:'',cement:'',qty:'',place:'',element:'',method:'',time:'',hasReport:false}; }
 
   function pourFromServer(p){
     return {planId:p.planId||'', client:p.client||'', grade:p.grade||'', content:p.content||'', cement:p.cement||'',
-            qty:p.qty||'', place:p.place||'', method:p.method||'', time:p.time||'', hasReport:!!p.hasReport,
+            qty:p.qty||'', place:p.place||'', element:p.element||'', method:p.method||'', time:p.time||'', hasReport:!!p.hasReport,
             bons:Number(p.bons||0), reports:Number(p.reports||0)};
   }
 
@@ -774,6 +774,7 @@ main{flex:1 1 auto;padding:11px 11px 96px;display:flex;flex-direction:column;gap
           '<div class="f"><label>الكمية</label><input data-k="qty" data-i="'+fi+'" value="'+esc(f.qty)+'" inputmode="numeric" placeholder="120"></div>'+
         '</div>'+
         '<div class="f"><label>مكان الصب</label><input data-k="place" data-i="'+fi+'" value="'+esc(f.place)+'" placeholder="مكان الصب"></div>'+
+        '<div class="f"><label>عنصر الصب</label><input data-k="element" data-i="'+fi+'" value="'+esc(f.element)+'" placeholder="بلاطة السقف / أعمدة / سلم"></div>'+
         '<div class="f2">'+
           '<div class="f"><label>طريقة الصب</label><input data-k="method" data-i="'+fi+'" value="'+esc(f.method)+'" placeholder="مضخة"></div>'+
           '<div class="f"><label>الوقت (اختياري)</label><input data-k="time" data-i="'+fi+'" value="'+esc(f.time)+'" placeholder="7:30 ص أو حسب الاستلام"></div>'+
@@ -795,6 +796,7 @@ main{flex:1 1 auto;padding:11px 11px 96px;display:flex;flex-direction:column;gap
     if(p.qty) parts.push(p.qty+' م³');
     if(p.time) parts.push(p.time);
     var extra=[];
+    if(p.element) extra.push(p.element);
     if(p.cement) extra.push(p.cement);
     if(p.method) extra.push(p.method);
     if(p.place) extra.push(p.place);
@@ -878,7 +880,7 @@ main{flex:1 1 auto;padding:11px 11px 96px;display:flex;flex-direction:column;gap
     // لو آخر صبة مليانة، انسخ منها (نفس العميل/المكان)
     if(last && (last.client||last.grade||last.place||last.method)){
       fresh.client=last.client; fresh.grade=last.grade; fresh.content=last.content;
-      fresh.cement=last.cement; fresh.place=last.place; fresh.method=last.method;
+      fresh.cement=last.cement; fresh.place=last.place; fresh.element=last.element; fresh.method=last.method;
     }
     state.plan.push(fresh);
     renderPlan();
@@ -892,7 +894,7 @@ main{flex:1 1 auto;padding:11px 11px 96px;display:flex;flex-direction:column;gap
 
     saveBtn.disabled=true; var old=saveBtn.textContent; saveBtn.textContent='بيتحفظ…';
     var body={kind:'plan',code:state.code,date:state.planDate||planDateStr(),pours:pours.map(function(p){
-      return {planId:p.planId||'',client:p.client,grade:p.grade,content:p.content,cement:p.cement,qty:p.qty,place:p.place,method:p.method,time:p.time};
+      return {planId:p.planId||'',client:p.client,grade:p.grade,content:p.content,cement:p.cement,qty:p.qty,place:p.place,element:p.element,method:p.method,time:p.time};
     })};
 
     function done(){ saveBtn.disabled=false; saveBtn.textContent=old; }
