@@ -21,6 +21,11 @@ header{background:linear-gradient(180deg,#1C4A72 0%,#173F62 62%,#123454 100%);co
 h1{font-size:22px;font-weight:800;letter-spacing:-.2px;margin:7px 0 3px}
 .hsub{font-size:11px;color:#BFD3E4;padding-bottom:11px}
 
+.pmode{display:flex;border:1px solid var(--line);background:#fff;margin-bottom:9px}
+.pmode button{flex:1;font-family:inherit;font-size:12px;font-weight:800;padding:12px 6px;background:#fff;border:0;border-left:1px solid var(--line);color:var(--muted);cursor:pointer}
+.pmode button:last-child{border-left:0}
+.pmode button.on{background:var(--navy);color:#fff}
+
 /* ===== عام ===== */
 main{flex:1 1 auto;padding:11px 11px 96px;display:flex;flex-direction:column;gap:10px}
 .card{background:#fff;border:1px solid var(--line)}
@@ -231,7 +236,11 @@ main{flex:1 1 auto;padding:11px 11px 96px;display:flex;flex-direction:column;gap
       </section>
 
       <section id="scrPlan" style="display:none">
-        <div class="sec" style="margin-bottom:9px"><span class="t">صب الغد</span><span class="n" id="planCount">0 صبات</span></div>
+        <div class="sec" style="margin-bottom:9px"><span class="t" id="planTitle">صب الغد</span><span class="n" id="planCount">0 صبات</span></div>
+        <div class="pmode" id="planMode">
+          <button type="button" data-mode="tomorrow" class="on">خطة بكرة</button>
+          <button type="button" data-mode="today">إضافة لصب النهاردة</button>
+        </div>
         <div id="planList" style="display:flex;flex-direction:column;gap:9px"></div>
         <button id="addPour" class="btn" type="button" style="margin-top:9px;border-style:dashed">+ إضافة صبة</button>
         <div class="hint" style="margin-top:6px">أو اكتب بيانات أول صبة وانسخها</div>
@@ -361,7 +370,7 @@ main{flex:1 1 auto;padding:11px 11px 96px;display:flex;flex-direction:column;gap
   var DAYS=['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
   var MONTHS=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
 
-  var state={ screen:'today', code:'', station:'', today:null, plan:[], planDate:'', filter:'all',
+  var state={ screen:'today', code:'', station:'', today:null, plan:[], planDate:'', planMode:'tomorrow', filter:'all',
               planId:null, planLabel:'' };
 
   var recorder=null, stream=null, chunks=[], lastBlob=null, lastUrl=null, currentId=null,
@@ -379,6 +388,9 @@ main{flex:1 1 auto;padding:11px 11px 96px;display:flex;flex-direction:column;gap
   function dstr(d){ return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate()); }
   function arDate(d){ return DAYS[d.getDay()]+' '+d.getDate()+' '+MONTHS[d.getMonth()]+' '+d.getFullYear(); }
   function tomorrow(){ var d=new Date(); d.setDate(d.getDate()+1); return d; }
+  /* تاريخ الخطة اللي على الشاشة: بكرة (الافتراضي) أو النهاردة */
+  function planDateStr(){ return state.planMode==='today' ? dstr(new Date()) : dstr(tomorrow()); }
+  function planModeLabel(){ return state.planMode==='today' ? 'صب النهاردة' : 'صب الغد'; }
   function fmtTime(t){
     var s=lat(String(t||'')).trim();
     var m=/^(\d{1,2})\s*[:.]\s*(\d{2})\s*(ص|م|am|pm|AM|PM)?\s*$/.exec(s);
@@ -441,7 +453,7 @@ main{flex:1 1 auto;padding:11px 11px 96px;display:flex;flex-direction:column;gap
     scrPlan.style.display  = name==='plan'  ? '' : 'none';
     hdrTitle.textContent = name==='today' ? 'صب اليوم' : 'خطة الصب';
     if(name==='today'){ hdrSub.textContent = state.today ? (arDate(new Date())+' · '+countAr((state.today.plans||[]).length)) : '—'; loadToday(); }
-    else { hdrSub.textContent = 'صب الغد · '+arDate(tomorrow()); loadPlan(); }
+    else { hdrSub.textContent = planModeLabel()+' · '+arDate(state.planMode==='today'?new Date():tomorrow()); loadPlan(); }
     window.scrollTo(0,0);
   }
   tabs.addEventListener('click',function(e){
@@ -482,7 +494,7 @@ main{flex:1 1 auto;padding:11px 11px 96px;display:flex;flex-direction:column;gap
 
   function loadPlan(){
     if(!state.code) return;
-    state.planDate=dstr(tomorrow());
+    state.planDate=planDateStr();
     jsonp(UPLOAD_URL,{plans:'1',code:state.code,date:state.planDate},12000).then(function(d){
       if(d && d.ok){
         state.plan=(d.plans||[]).map(pourFromServer);
@@ -503,7 +515,7 @@ main{flex:1 1 auto;padding:11px 11px 96px;display:flex;flex-direction:column;gap
   /* بعد الحفظ: نقرأ الخطة من السيرفر تاني — الصبات المحفوظة ككروت + كارت فاضي للجديدة */
   function refreshPlan(){
     if(!state.code){ state.plan=[blank()]; renderPlan(); return; }
-    jsonp(UPLOAD_URL,{plans:'1',code:state.code,date:state.planDate||dstr(tomorrow())},12000).then(function(d){
+    jsonp(UPLOAD_URL,{plans:'1',code:state.code,date:state.planDate||planDateStr()},12000).then(function(d){
       if(d && d.ok){
         state.plan=(d.plans||[]).map(pourFromServer);
         state.plan.push(blank());
@@ -879,7 +891,7 @@ main{flex:1 1 auto;padding:11px 11px 96px;display:flex;flex-direction:column;gap
     if(!state.code){ toast('ادخل بكود المحطة الأول'); return; }
 
     saveBtn.disabled=true; var old=saveBtn.textContent; saveBtn.textContent='بيتحفظ…';
-    var body={kind:'plan',code:state.code,date:state.planDate||dstr(tomorrow()),pours:pours.map(function(p){
+    var body={kind:'plan',code:state.code,date:state.planDate||planDateStr(),pours:pours.map(function(p){
       return {planId:p.planId||'',client:p.client,grade:p.grade,content:p.content,cement:p.cement,qty:p.qty,place:p.place,method:p.method,time:p.time};
     })};
 
@@ -917,7 +929,7 @@ main{flex:1 1 auto;padding:11px 11px 96px;display:flex;flex-direction:column;gap
     return new Promise(function(resolve){
       function go(){
         tries++;
-        jsonp(UPLOAD_URL,{plans:'1',code:state.code,date:state.planDate||dstr(tomorrow())},9000).then(function(d){
+        jsonp(UPLOAD_URL,{plans:'1',code:state.code,date:state.planDate||planDateStr()},9000).then(function(d){
           if(d && d.ok && (d.plans||[]).length===n){ resolve(d.plans||[]); return; }
           if(tries>=5){ resolve(null); return; }
           setTimeout(go,1800);
@@ -931,6 +943,21 @@ main{flex:1 1 auto;padding:11px 11px 96px;display:flex;flex-direction:column;gap
   }
 
   saveBtn.addEventListener('click',savePlan);
+
+  var planModeEl=document.getElementById('planMode');
+  if(planModeEl){
+    planModeEl.addEventListener('click',function(e){
+      var b=e.target.closest?e.target.closest('button'):null; if(!b) return;
+      var m=b.getAttribute('data-mode'); if(!m||m===state.planMode) return;
+      state.planMode=m;
+      var btns=planModeEl.querySelectorAll('button');
+      for(var i=0;i<btns.length;i++) btns[i].classList.toggle('on',btns[i].getAttribute('data-mode')===m);
+      var t=document.getElementById('planTitle'); if(t) t.textContent=planModeLabel();
+      hdrSub.textContent = planModeLabel()+' · '+arDate(m==='today'?new Date():tomorrow());
+      loadPlan();
+      toast(m==='today'?'بتضيف صبة لصب النهاردة':'بتخطط لبكرة');
+    });
+  }
 
   /* ================= الدخول ================= */
   function showGate(msg){
