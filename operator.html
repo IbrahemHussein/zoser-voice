@@ -117,7 +117,9 @@ input[type=date],input[type=time]{text-align:right}
 .pour .t b{font-size:14px;color:var(--navy);font-weight:700;flex:1}
 .bchip{font-size:9.5px;font-weight:800;color:#8A5A0B;background:#FFF4DF;border:1px solid var(--gold-d);padding:2px 7px;white-space:nowrap}
 .bchip.none{color:#647A90;background:#F4F7FA;border-color:var(--line)}
-.pour .mix{display:flex;flex-wrap:wrap;gap:4px 16px;margin-bottom:7px}
+.pour .mix{display:grid;grid-template-columns:repeat(3,1fr);gap:7px 8px;margin-bottom:7px}
+.pour .mix>span{min-width:0}
+.pour .mix b{display:block;overflow-wrap:anywhere}
 .pour .mix i{font-style:normal;color:var(--muted);font-size:9.5px;display:block;margin-bottom:1px}
 .pour .mix b{font-size:12px;color:var(--navy);font-weight:700}
 .pour .go{border-top:1px solid #EDF2F7;padding-top:7px;display:flex;align-items:center;justify-content:space-between;font-size:10.5px;color:var(--navy);font-weight:800}
@@ -336,7 +338,7 @@ input[type=date],input[type=time]{text-align:right}
   function renderBar() {
     $('userBar').style.display = 'flex';
     $('userBar').innerHTML = '<span>المحطة: ' + esc(S.station) + ' · المشغل: ' + esc(S.name) + '</span>' +
-      '<span id="logout" style="border:1px solid var(--line);padding:2px 8px;background:#fff;cursor:pointer">خروج</span>';
+      '<span id="logout" style="border:1px solid var(--line);padding:0 14px;min-height:44px;display:inline-flex;align-items:center;justify-content:center;background:#fff;cursor:pointer">خروج</span>';
     $('logout').onclick = function () { store(LS_CODE, null); S.code = ''; S.name = ''; store(LS_NAME, null); renderLogin(); };
   }
 
@@ -655,7 +657,7 @@ input[type=date],input[type=time]{text-align:right}
           var f = S.faults.open[i];
           var mins = elapsedMin(f.startedAt);
           html += '<div class="bcard" style="border-right:3px solid #B3261E">' +
-            '<div class="h"><b>عطل مفتوح</b><em style="background:#FDECEA;border-color:#F3C6C2;color:#B3261E">بقاه ' + mins + ' د</em></div>' +
+            '<div class="h"><b>عطل مفتوح</b><em style="background:#FDECEA;border-color:#F3C6C2;color:#B3261E">بقاله ' + mins + ' د</em></div>' +
             '<div class="g">' +
               '<span><i>التصنيف</i><b>' + esc(f.cat) + '</b></span>' +
               '<span><i>نوع العطل</i><b>' + esc(f.faultType || '—') + '</b></span>' +
