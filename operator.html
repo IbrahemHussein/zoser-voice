@@ -517,13 +517,14 @@ input[type=date],input[type=time]{text-align:right}
     $('headTitle').textContent = 'تسجيل بون';
     $('headPill').textContent = S.station || '';
     $('strip').innerHTML = '';
-    var locked = { customer: !!p, grade: !!p, content: !!p };
+    var locked = { customer: !!p, grade: !!p, content: !!p, elementName: !!p };
     var maxQ = maxQtyNow();
     var vals = {
       customer: p ? (p.client || '') : '',
       grade: p ? (p.grade || '') : '',
       content: p ? (p.content || '') : '',
       pourSite: p ? (p.place || '') : '',
+      elementName: p ? (p.element || '') : '',
       operator: S.name || ''
     };
     var html = '';
@@ -534,6 +535,7 @@ input[type=date],input[type=time]{text-align:right}
         '<span><i>المحتوي</i><b>' + esc(p.content || '—') + '</b></span>' +
         '<span><i>الكمية المخططة</i><b>' + esc(p.qty || '—') + ' م³</b></span>' +
         '<span><i>مكان الصب</i><b>' + esc(p.place || '—') + '</b></span>' +
+        (p.element ? '<span><i>عنصر الصب</i><b>' + esc(p.element) + '</b></span>' : '') +
         '</div></div>';
     }
     for (var g = 0; g < GROUPS.length; g++) {
