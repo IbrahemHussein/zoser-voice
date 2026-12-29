@@ -370,7 +370,7 @@ input[type=date],input[type=time]{text-align:right}
       '<div><span class="k">إجمالي البونات</span><span class="v">' + num(sumQty, 1) + ' م³</span></div>';
 
     if (!pours.length) {
-      $('main').innerHTML = '<div class="empty">مفيش صبات مخططة النهاردة للمحطة دي.<br>تقدر تسجل بون من غير صبة تحت.</div>';
+      $('main').innerHTML = '<div class="empty">مفيش صبات مخططة النهاردة للمحطة دي.<br>كلّم مدير المحطة يعمل المخطط الأول.</div>';
     } else {
       var html = '<div class="plist">';
       for (var p = 0; p < pours.length; p++) {
@@ -396,8 +396,7 @@ input[type=date],input[type=time]{text-align:right}
       html += '</div>';
       $('main').innerHTML = html;
     }
-    $('actions').innerHTML = '<button class="btn" id="addFree" style="background:#fff;border:1px dashed #9FB3C6;color:var(--navy)">+ بون مش على صبة</button>';
-    $('addFree').onclick = function () { renderForm(null); };
+    $('actions').innerHTML = '';
     $('main').onclick = function (e) {
       var el = e.target;
       while (el && el !== $('main') && !el.getAttribute('data-pour')) el = el.parentNode;
@@ -509,12 +508,13 @@ input[type=date],input[type=time]{text-align:right}
   }
 
   function renderForm(plan) {
+    var p = plan || S.plan || null;
+    if (!p || !p.planId) { toast('البون لازم يكون على صبة من مخطط النهاردة — كلّم مدير المحطة', true); load(); return; }
     S.screen = 'form';
     renderBar(); renderTabs('bon');
     $('headTitle').textContent = 'تسجيل بون';
     $('headPill').textContent = S.station || '';
     $('strip').innerHTML = '';
-    var p = plan || null;
     var locked = { customer: !!p, grade: !!p, content: !!p };
     var maxQ = maxQtyNow();
     var vals = {
@@ -573,7 +573,7 @@ input[type=date],input[type=time]{text-align:right}
       '<button class="btn ghost" id="backFromForm">رجوع</button>';
     $('saveBon').onclick = function () { saveBon(false); };
     $('saveNext').onclick = function () { saveBon(true); };
-    $('backFromForm').onclick = function () { if (p) openPour(p.planId); else load(); };
+    $('backFromForm').onclick = function () { openPour(p.planId); };
   }
 
   function rowWrap(keys, vals, locked) {
@@ -600,14 +600,15 @@ input[type=date],input[type=time]{text-align:right}
     if (!(qn > 0)) { toast('الكمية مطلوبة', true); return; }
     if (qn > 10) { toast('الكمية ' + d.qty + ' م³ أكبر من سعة الخلاطة (10 م³) — راجع الرقم', true); return; }
     var maxQ = maxQtyNow();
-    if (d.planId && S.remaining !== null && S.remaining !== undefined && qn > maxQ) {
+    if (S.remaining !== null && S.remaining !== undefined && qn > maxQ) {
       toast(S.remaining <= 0
         ? 'الكمية اتقفلت على المخطط — كلم مدير المحطة'
         : 'الباقي على الصبة ' + num(S.remaining, 0) + ' م³ بس', true);
       return;
     }
+    if (!S.plan || !S.plan.planId) { toast('البون لازم يكون على صبة من مخطط النهاردة — كلّم مدير المحطة', true); return; }
     d.code = S.code;
-    d.planId = S.plan ? S.plan.planId : '';
+    d.planId = S.plan.planId;
     if (!d.operator) d.operator = S.name;
     busy(true);
     api({ opbon: 1, data: JSON.stringify(d) }, 20000).then(function (r) {
@@ -617,16 +618,13 @@ input[type=date],input[type=time]{text-align:right}
         else if (r && r.error === 'qty-over') toast('الكمية أكبر من سعة الخلاطة (10 م³) — راجع الرقم', true);
         else if (r && r.error === 'plan-locked') toast('الكمية اتقفلت على المخطط (' + num(r.planQty, 0) + ' م³) — كلم مدير المحطة', true);
         else if (r && r.error === 'plan-over') toast('الباقي على الصبة ' + num(r.remaining, 0) + ' م³ بس', true);
+        else if (r && (r.error === 'no-plan' || r.error === 'plan-station' || r.error === 'plan-not-today')) toast('البون لازم يكون على صبة من مخطط النهاردة للمحطة دي — كلّم مدير المحطة', true);
         else toast('مش اتحفظ — جرّب تاني', true);
         return;
       }
       toast('اتحفظ البون ' + (r.bonNo || ''));
-      if (S.plan) {
-        if (again) { renderForm(S.plan); }
-        else { openPour(S.plan.planId); }
-      } else {
-        load();
-      }
+      if (again) { renderForm(S.plan); }
+      else { openPour(S.plan.planId); }
     }, function () { busy(false); toast('مفيش نت — البون ما اتحفظش', true); });
   }
 
