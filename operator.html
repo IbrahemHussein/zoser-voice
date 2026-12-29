@@ -1,0 +1,789 @@
+<!DOCTYPE html>
+<html dir="rtl" lang="ar">
+<head>
+<base target="_top">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Zoser — بونات وأعطال</title>
+<style>
+
+:root{
+  --navy:#0E4069; --navy-d:#0A2F4E; --gold:#FBAC27; --gold-d:#E09A18;
+  --ink:#101C28; --muted:#647A90; --line:#D5DEE7; --bg:#EEF2F6; --white:#fff;
+  --green:#1B7A4A; --red:#B3261E;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:var(--bg)}
+body{font-family:'Noto Kufi Arabic','Noto Sans Arabic',Tahoma,sans-serif;direction:rtl;color:var(--ink);-webkit-font-smoothing:antialiased}
+.app{max-width:520px;margin:0 auto;background:var(--bg);min-height:100vh;display:flex;flex-direction:column}
+.app-head{background:var(--navy);color:#fff;padding:12px 14px 11px;border-bottom:3px solid var(--gold);display:flex;align-items:center;justify-content:space-between;gap:8px;position:sticky;top:0;z-index:20}
+.brand .zoser{font-weight:700;letter-spacing:.14em;color:var(--gold);font-size:17px;line-height:1;display:block}
+.brand .rmc{display:block;font-size:7.5px;letter-spacing:.2em;color:#A9C2D8;margin-top:4px}
+.head-title{font-size:14px;font-weight:700;text-align:center;flex:1}
+.head-pill{border:1px solid rgba(255,255,255,.28);background:rgba(255,255,255,.10);padding:3px 8px;font-size:10px;color:#fff;white-space:nowrap;min-width:52px;text-align:center}
+.strip{background:#fff;border-bottom:1px solid var(--line);display:flex}
+.strip:empty{display:none}
+.strip>div{flex:1;padding:9px 6px;text-align:center;border-left:1px solid var(--line)}
+.strip>div:last-child{border-left:0}
+.strip .k{font-size:9.5px;color:var(--muted);display:block;margin-bottom:2px}
+.strip .v{font-size:14px;font-weight:700;color:var(--navy)}
+main{flex:1;padding:10px 12px 14px;display:flex;flex-direction:column;gap:10px}
+.card{background:#fff;border:1px solid var(--line)}
+.card>h2{background:#F6F8FA;border-bottom:1px solid var(--line);color:var(--navy);font-size:11.5px;font-weight:700;padding:8px 12px;display:flex;align-items:center;gap:7px}
+.card>h2:before{content:'';width:3px;height:12px;background:var(--gold);display:block}
+.card .body{padding:10px 12px 12px;display:flex;flex-direction:column;gap:9px}
+.row{display:flex;gap:9px}
+.row>*{flex:1;min-width:0}
+label.f{display:block}
+label.f>.lb{font-size:10px;color:var(--muted);display:block;margin-bottom:4px}
+input,select{width:100%;height:40px;border:1px solid var(--line);background:#fff;font-family:inherit;font-size:13.5px;color:var(--ink);padding:0 10px;border-radius:0;-webkit-appearance:none;appearance:none}
+select{background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='10' height='6'><path d='M0 0h10L5 6z' fill='%230E4069'/></svg>");background-repeat:no-repeat;background-position:left 12px center;padding-left:26px}
+input:focus,select:focus{outline:none;border-color:var(--navy);box-shadow:inset 0 0 0 1px var(--navy)}
+input[type=date],input[type=time]{text-align:right}
+.fld{height:40px;border:1px solid var(--line);background:#F3F6F9;display:flex;align-items:center;padding:0 10px;font-size:13.5px;color:var(--navy);font-weight:700}
+.inwrap{display:flex;align-items:stretch;border:1px solid var(--line);background:#fff}
+.inwrap input,.inwrap select{border:0}
+.inwrap input:focus,.inwrap select:focus{box-shadow:none}
+.inwrap .u{display:flex;align-items:center;padding:0 8px;color:var(--muted);font-size:10.5px;background:#F6F8FA;border-right:1px solid var(--line);white-space:nowrap}
+.hint{font-size:9.5px;color:var(--muted);display:flex;align-items:center;gap:5px}
+.tag{background:#FFF4DF;color:#8A5A00;border:1px solid #F3D49B;font-size:9px;padding:1px 5px;flex:none}
+.actions{background:#fff;border-top:1px solid var(--line);padding:10px 12px 14px;display:flex;flex-direction:column;gap:7px;position:sticky;bottom:0}
+.btn{height:46px;display:flex;align-items:center;justify-content:center;font-size:14.5px;font-weight:700;font-family:inherit;border:1px solid transparent;cursor:pointer}
+.btn.primary{background:var(--gold);color:#2A1B00;border-color:var(--gold-d)}
+.btn.primary:active{background:var(--gold-d)}
+.btn.ghost{background:#fff;color:var(--navy);border-color:#C3D0DB;height:40px;font-size:12.5px;font-weight:400}
+.btn.small{height:34px;font-size:11.5px;font-weight:400;border-color:#C3D0DB;background:#fff;color:var(--navy);padding:0 12px;width:auto}
+.st-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.st{border:1px solid #C3D0DB;background:#fff;padding:12px 10px;display:flex;flex-direction:column;gap:3px;border-right:3px solid var(--navy);cursor:pointer}
+.st:active{background:#F6F8FA}
+.st .n{font-size:14px;font-weight:700;color:var(--navy)}
+.st .m{font-size:9.5px;color:var(--muted)}
+.st.active{border:2px solid var(--gold);border-right:3px solid var(--gold);background:#FFFCF4}
+.note{font-size:10px;color:var(--muted);padding:2px 2px 0;line-height:1.7}
+.sec-title{display:flex;align-items:center;justify-content:space-between;padding:2px 2px 0;font-size:12px;font-weight:700;color:var(--navy)}
+.sec-title .d{font-size:10px;color:var(--muted);font-weight:400}
+.prow{background:#fff;border:1px solid var(--line);border-right:3px solid var(--gold);padding:9px 11px;display:flex;flex-direction:column;gap:5px}
+.prow .top{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+.prow .who{font-size:12.5px;font-weight:700;color:var(--navy)}
+.prow .qty{font-size:15px;font-weight:700;white-space:nowrap}
+.prow .qty small{font-size:9.5px;color:var(--muted);font-weight:400}
+.prow .meta{display:flex;flex-wrap:wrap;gap:5px}
+.chip{border:1px solid var(--line);background:#F7F9FB;color:#3C5369;font-size:9.5px;padding:2px 6px}
+.prow .foot{display:flex;align-items:center;justify-content:space-between;border-top:1px dashed var(--line);padding-top:5px;gap:8px}
+.prow .foot .time{font-size:10px;color:var(--muted);line-height:1.6}
+.prow .foot .ops{display:flex;gap:6px;font-size:10px;color:var(--navy);flex:none}
+.prow .foot .ops span{border:1px solid #C3D0DB;padding:3px 9px;cursor:pointer;background:#fff}
+.totalbar{background:var(--navy);color:#fff;display:flex}
+.totalbar div{flex:1;padding:9px 6px;text-align:center;border-left:1px solid rgba(255,255,255,.16)}
+.totalbar div:last-child{border-left:0}
+.totalbar .k{display:block;font-size:9px;color:#A9C2D8;margin-bottom:2px}
+.totalbar .v{font-size:14px;font-weight:700;color:var(--gold)}
+.empty{background:#fff;border:1px dashed #C3D0DB;padding:22px 14px;text-align:center;font-size:12px;color:var(--muted)}
+.filters{display:flex;gap:8px}
+.filters>*{flex:1}
+#toast{position:fixed;right:50%;transform:translateX(50%);bottom:86px;background:var(--navy);color:#fff;border-right:3px solid var(--gold);padding:10px 16px;font-size:12.5px;z-index:60;opacity:0;pointer-events:none;transition:opacity .18s;max-width:88%}
+#toast.on{opacity:1}
+#toast.err{background:#7A1B15;border-right-color:#FFB4AB}
+#overlay{position:fixed;inset:0;background:rgba(10,47,78,.35);display:flex;align-items:center;justify-content:center;z-index:70}
+#overlay.hidden{display:none}
+.spin{width:34px;height:34px;border:3px solid rgba(255,255,255,.35);border-top-color:#FBAC27;border-radius:50%;animation:sp .8s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+.gate{padding:30px 18px;display:flex;flex-direction:column;gap:12px;align-items:stretch;max-width:360px;margin:40px auto}
+.gate h1{font-size:15px;color:var(--navy);text-align:center}
+
+.bar{display:flex;align-items:center;justify-content:space-between;background:#fff;border-bottom:1px solid var(--line);padding:8px 12px;font-size:10.5px;color:var(--muted)}
+.bar:empty{display:none}
+.bar b{color:var(--navy);font-weight:700}
+.bar .out{border:1px solid #C3D0DB;padding:4px 10px;color:var(--navy);font-size:10px;cursor:pointer;background:#fff}
+.gate{background:#fff;border:1px solid var(--line);padding:18px 16px 20px;display:flex;flex-direction:column;gap:14px;align-items:center;max-width:none;margin:0;width:100%}
+.gate h3{font-size:13px;color:var(--navy);align-self:flex-start}
+.gate p{font-size:10px;color:var(--muted);line-height:1.9;text-align:center}
+.pin{display:flex;gap:10px;direction:ltr;justify-content:center}
+.pin input{width:52px;height:58px;border:1px solid #C3D0DB;background:#fff;text-align:center;font-size:22px;color:var(--navy);padding:0;font-family:inherit}
+.pin input:focus{border:2px solid var(--navy);box-shadow:none;outline:none}
+.pin input.filled{border:2px solid var(--gold);background:#FFFCF4}
+.err{background:#FDF1F0;border:1px solid #F0C4C0;color:#8C231B;font-size:10px;padding:6px 10px;width:100%;text-align:center}
+.err:empty{display:none}
+.head-pill:empty{display:none}
+
+
+.tabs{display:flex;background:#fff;border-bottom:1px solid var(--line)}
+.tabs div{flex:1;text-align:center;padding:10px 4px;font-size:11.5px;color:var(--muted);border-bottom:3px solid transparent;cursor:pointer}
+.tabs div.on{color:var(--navy);font-weight:700;border-bottom-color:var(--gold)}
+.tabs .cnt{display:inline-block;background:#B3261E;color:#fff;font-size:8.5px;padding:1px 5px;margin-right:4px;vertical-align:middle}
+.plist{display:flex;flex-direction:column;gap:9px}
+.pour{background:#fff;border:1px solid var(--line);padding:10px 11px;cursor:pointer}
+.pour .t{display:flex;align-items:center;gap:8px;margin-bottom:7px}
+.pour .t b{font-size:14px;color:var(--navy);font-weight:700;flex:1}
+.bchip{font-size:9.5px;font-weight:800;color:#8A5A0B;background:#FFF4DF;border:1px solid var(--gold-d);padding:2px 7px;white-space:nowrap}
+.bchip.none{color:#647A90;background:#F4F7FA;border-color:var(--line)}
+.pour .mix{display:flex;flex-wrap:wrap;gap:4px 16px;margin-bottom:7px}
+.pour .mix i{font-style:normal;color:var(--muted);font-size:9.5px;display:block;margin-bottom:1px}
+.pour .mix b{font-size:12px;color:var(--navy);font-weight:700}
+.pour .go{border-top:1px solid #EDF2F7;padding-top:7px;display:flex;align-items:center;justify-content:space-between;font-size:10.5px;color:var(--navy);font-weight:800}
+.pour .go span{color:var(--muted);font-weight:700}
+.bcard{background:#fff;border:1px solid var(--line);padding:9px 11px}
+.bcard .h{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;border-bottom:1px solid #EDF2F7;padding-bottom:6px}
+.bcard .h b{font-size:13px;color:var(--navy)}
+.bcard .h em{font-style:normal;font-size:9.5px;color:#8A5A0B;background:#FFF4DF;border:1px solid var(--gold-d);padding:1px 6px;font-weight:800}
+.bcard .g{display:flex;flex-wrap:wrap;gap:4px 16px}
+.bcard .g i{font-style:normal;color:var(--muted);font-size:9.5px;display:block}
+.bcard .g b{font-size:11.5px;color:var(--navy)}
+.ctx{border:1px solid var(--gold-d);background:#FFFBF2;padding:9px 10px}
+.ctx .h{font-size:10.5px;color:#8A5A0B;font-weight:800;margin-bottom:6px}
+.ctx .g{display:flex;flex-wrap:wrap;gap:4px 16px}
+.ctx .g i{font-style:normal;color:var(--muted);font-size:9.5px;display:block}
+.ctx .g b{font-size:12px;color:var(--navy)}
+.fromtag{display:inline-block;margin-inline-start:5px;font-size:9px;font-weight:800;color:#8A5A0B;background:#FFF4DF;border:1px solid var(--gold-d);padding:1px 5px}
+.locked{background:#F2F6FA !important;color:var(--navy) !important;font-weight:800 !important}
+.warnbar{background:#FDECEA;border:1px solid #F3C6C2;color:#B3261E;font-size:10.5px;font-weight:700;padding:9px 11px;text-align:center}
+.muted{font-size:10.5px;color:var(--muted);text-align:center;line-height:1.9}
+.empty{background:#fff;border:1px solid var(--line);padding:18px;text-align:center;font-size:12px;color:var(--muted)}
+.tabhead{display:flex;align-items:center;justify-content:space-between;font-size:10.5px;color:var(--muted);padding:2px 2px 0}
+
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="app-head">
+    <div class="brand"><span class="zoser">ZOSER</span><span class="rmc">READY MIX CONCRETE</span></div>
+    <div class="head-title" id="headTitle">دخول</div>
+    <div class="head-pill" id="headPill"></div>
+  </header>
+  <div class="bar" id="userBar" style="display:none"></div>
+  <div class="tabs" id="tabBar" style="display:none"></div>
+  <div class="strip" id="strip"></div>
+  <main id="main"></main>
+  <div class="actions" id="actions"></div>
+</div>
+<div id="toast" class="toast"></div>
+<div id="overlay" class="hidden"><div class="spin"></div></div>
+<script>
+(function () {
+  /* نفس لينك الويب أب — صفحة المشغل بتتفتح عليه بـ ?op=1 */
+  var URL_ = 'https://script.google.com/macros/s/AKfycbxAxgWRW8UkIwaHRbtUVznt-V1q8NzbXnWLrwWu9YeGyKjIijJ3AO0sWeMRPey_AQMM/exec';
+  var LS_CODE = 'zoser_op_code', LS_NAME = 'zoser_op_name';
+
+  var S = { code: '', station: '', name: '', screen: '', pours: [], lists: {}, counts: { open: 0, closedToday: 0, avgMin: 0 }, plan: null, bons: [], faults: { open: [], closed: [] }, faultPlan: null, busy: false };
+
+  var F = {
+    date:            { h: 'التاريخ', t: 'date' },
+    bonNo:           { h: 'رقم البون', t: 'text', ph: 'مثال 1245' },
+    customer:        { h: 'اسم العميل', t: 'list', ph: 'اسم العميل' },
+    grade:           { h: 'الجهد', t: 'list', ph: '350' },
+    content:         { h: 'المحتوي', t: 'list', ph: '400' },
+    cementType:      { h: 'نوع الاسمنت', t: 'list', ph: 'عادي 42.5' },
+    qty:             { h: 'الكمية', t: 'num', u: 'م³', ph: 'حتى 10' },
+    addMaterial:     { h: 'المادة', t: 'list', ph: 'مادة مضافة' },
+    addQty:          { h: 'الكمية (لتر)', t: 'num', u: 'لتر' },
+    mixerNo:         { h: 'رقم الخلاطة', t: 'list', ph: '22' },
+    loadTime:        { h: 'توقيت التحميل', t: 'auto' },
+    driver:          { h: 'اسم السائق', t: 'list', ph: 'اسم السائق' },
+    pumpCode:        { h: 'كود المضخة', t: 'list', ph: 'P3' },
+    operator:        { h: 'اسم المشغل', t: 'list', ph: 'اسم المشغل' },
+    stationOperator: { h: 'مشغل المحطة', t: 'list', ph: 'مشغل المحطة' },
+    pourSite:        { h: 'موقع الصب', t: 'list', ph: 'الموقع' },
+    elementName:     { h: 'اسم العنصر', t: 'list', ph: 'بلاطة السقف' },
+    labTech:         { h: 'فني المعمل', t: 'list', ph: 'فني المعمل' },
+    notes:           { h: 'ملاحظات', t: 'text', ph: 'أي ملاحظة على البون' }
+  };
+
+  var GROUPS = [
+    { t: 'بيانات البون',    k: ['date', 'bonNo', 'customer'] },
+    { t: 'الخلطة والكمية',  k: ['grade', 'content', 'cementType', 'qty'] },
+    { t: 'الإضافات',        k: ['addMaterial', 'addQty'] },
+    { t: 'الخلاطة والمضخة', k: ['mixerNo', 'pumpCode', 'loadTime'] },
+    { t: 'السائق والفريق',  k: ['driver', 'operator', 'stationOperator'] },
+    { t: 'الموقع والفني',   k: ['pourSite', 'elementName', 'labTech'] },
+    { t: 'ملاحظات',         k: ['notes'] }
+  ];
+
+  function $(id) { return document.getElementById(id); }
+  function tOnly(v) {
+    v = String(v || '');
+    var m = v.match(/^(\d{4})-(\d{2})-(\d{2})[ T](\d{2}):(\d{2})/);
+    if (!m) return v;
+    var h = Number(m[4]), mi = m[5], ap = h < 12 ? 'ص' : 'م', h12 = h % 12;
+    if (h12 === 0) h12 = 12;
+    return h12 + ':' + mi + ' ' + ap;
+  }
+  function ptitle(c, pl) {
+    c = String(c || ''); pl = String(pl || '');
+    if (!pl || c.indexOf(pl) >= 0) return c;
+    return c + ' — ' + pl;
+  }
+  function esc(v) { return String(v === null || v === undefined ? '' : v).replace(/[&<>"]/g, function (c) { return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]; }); }
+  function num(v, d) { var n = Number(v); return isFinite(n) ? n.toFixed(d === undefined ? 2 : d) : '0'; }
+  function pad(n) { return (n < 10 ? '0' : '') + n; }
+  function todayISO() { var d = new Date(); return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
+  function nowDT() { var d = new Date(); return todayISO() + 'T' + pad(d.getHours()) + ':' + pad(d.getMinutes()); }
+  function store(k, v) { try { if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) { } }
+  function read(k) { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } }
+
+  function toast(msg, bad) {
+    var t = $('toast'); if (!t) return;
+    t.textContent = msg; t.className = 'toast on' + (bad ? ' err' : '');
+    clearTimeout(t._tm); t._tm = setTimeout(function () { t.className = 'toast'; }, bad ? 3600 : 2200);
+  }
+  function busy(on) { S.busy = !!on; var o = $('overlay'); if (o) o.className = on ? '' : 'hidden'; }
+
+  /* ---------- نداء السيرفر (JSONP) ---------- */
+  function api(params, ms) {
+    return new Promise(function (resolve, reject) {
+      var cb = 'cb' + Math.floor(Math.random() * 1e9);
+      var qs = [];
+      for (var k in params) { if (params.hasOwnProperty(k)) qs.push(encodeURIComponent(k) + '=' + encodeURIComponent(params[k])); }
+      qs.push('callback=' + cb);
+      var s = document.createElement('script');
+      var done = false;
+      var tm = setTimeout(function () { if (done) return; done = true; cleanup(); reject(new Error('timeout')); }, ms || 15000);
+      function cleanup() { clearTimeout(tm); try { delete window[cb]; } catch (e) { window[cb] = undefined; } if (s.parentNode) s.parentNode.removeChild(s); }
+      window[cb] = function (d) { if (done) return; done = true; cleanup(); resolve(d); };
+      s.onerror = function () { if (done) return; done = true; cleanup(); reject(new Error('net')); };
+      s.src = URL_ + '?' + qs.join('&') + '&t=' + Date.now();
+      document.body.appendChild(s);
+    });
+  }
+
+  /* ================= الدخول ================= */
+  function renderLogin() {
+    S.screen = 'login';
+    $('headTitle').textContent = 'دخول'; $('headPill').textContent = '';
+    $('userBar').style.display = 'none'; $('tabBar').style.display = 'none'; $('strip').innerHTML = '';
+    $('main').innerHTML =
+      '<div class="gate">' +
+        '<h3>دخول</h3>' +
+        '<div class="pin" id="pin">' +
+          '<input id="p0" type="tel" inputmode="numeric" maxlength="1" autocomplete="off">' +
+          '<input id="p1" type="tel" inputmode="numeric" maxlength="1" autocomplete="off">' +
+          '<input id="p2" type="tel" inputmode="numeric" maxlength="1" autocomplete="off">' +
+          '<input id="p3" type="tel" inputmode="numeric" maxlength="1" autocomplete="off">' +
+        '</div>' +
+        '<div class="err" id="pinErr"></div>' +
+        '<p>اكتب كودك (4 أرقام). الكود بيفتح محطتك بس،<br>وبيتفضل محفوظ على الجهاز ده — مش هتكتبه كل مرة.</p>' +
+      '</div>';
+    $('actions').innerHTML = '<button class="btn primary" id="doLogin">دخول</button>';
+    $('doLogin').onclick = submitPin;
+    for (var i = 0; i < 4; i++) wirePin(i);
+    var p0 = $('p0'); if (p0) setTimeout(function () { try { p0.focus(); } catch (e) { } }, 120);
+  }
+
+  function wirePin(i) {
+    var el = $('p' + i); if (!el) return;
+    el.oninput = function () {
+      el.value = (el.value || '').replace(/[^0-9]/g, '').slice(0, 1);
+      el.className = el.value ? 'filled' : '';
+      if (el.value && i < 3) { var nx = $('p' + (i + 1)); if (nx) nx.focus(); }
+      if (el.value && i === 3) submitPin();
+    };
+    el.onkeydown = function (e) {
+      if (e.key === 'Backspace' && !el.value && i > 0) { var pv = $('p' + (i - 1)); if (pv) pv.focus(); }
+    };
+  }
+
+  function pinValue() { var s = ''; for (var i = 0; i < 4; i++) { var el = $('p' + i); s += (el && el.value) ? el.value : ''; } return s; }
+
+  function submitPin() {
+    var code = pinValue();
+    var err = $('pinErr'); if (err) err.textContent = '';
+    if (code.length !== 4) { if (err) err.textContent = 'الكود 4 أرقام'; return; }
+    busy(true);
+    api({ oplogin: code }).then(function (r) {
+      busy(false);
+      if (!r || !r.ok) { if (err) err.textContent = 'الكود غلط — اتأكد من مدير المحطة'; return; }
+      S.code = code; S.station = r.station || '';
+      store(LS_CODE, code);
+      var saved = read(LS_NAME);
+      if (saved) { S.name = saved; load(); } else { renderName(); }
+    }, function () { busy(false); if (err) err.textContent = 'مفيش نت — جرّب تاني'; });
+  }
+
+  function renderName() {
+    S.screen = 'name';
+    $('headTitle').textContent = 'اسمك'; $('headPill').textContent = S.code;
+    $('userBar').style.display = 'none'; $('tabBar').style.display = 'none'; $('strip').innerHTML = '';
+    var opts = (S.lists && S.lists['اسم المشغل']) || [];
+    var dl = opts.length ? '<datalist id="dl_op">' + opts.map(function (v) { return '<option value="' + esc(v) + '">'; }).join('') + '</datalist>' : '';
+    $('main').innerHTML =
+      '<div class="gate">' +
+        '<h3>اسمك إيه؟</h3>' +
+        '<label class="f" style="width:100%"><span class="lb">اسم المشغل</span>' +
+          '<input id="opName" list="dl_op" placeholder="اكتب اسمك">' + dl + '</label>' +
+        '<p>هيتحفظ على الجهاز ده، ومش هتكتبه تاني.</p>' +
+      '</div>';
+    $('actions').innerHTML = '<button class="btn primary" id="doName">كمّل</button>';
+    $('doName').onclick = function () {
+      var v = String(($('opName') || {}).value || '').trim();
+      if (!v) { toast('اكتب اسمك', true); return; }
+      S.name = v; store(LS_NAME, v); load();
+    };
+  }
+
+  /* ================= تحميل البيانات ================= */
+  function load() {
+    busy(true);
+    api({ opinit: 1, opcode: S.code }).then(function (r) {
+      busy(false);
+      if (!r || !r.ok) { toast('مش قادر أجيب بيانات المحطة', true); renderLogin(); return; }
+      S.station = r.station || S.station;
+      S.pours = r.plans || [];
+      S.lists = r.lists || {};
+      S.counts = r.counts || { open: 0, closedToday: 0, avgMin: 0 };
+      renderPours();
+    }, function () { busy(false); toast('مفيش نت — جرّب تاني', true); });
+  }
+
+  function renderBar() {
+    $('userBar').style.display = 'flex';
+    $('userBar').innerHTML = '<span>المحطة: ' + esc(S.station) + ' · المشغل: ' + esc(S.name) + '</span>' +
+      '<span id="logout" style="border:1px solid var(--line);padding:2px 8px;background:#fff;cursor:pointer">خروج</span>';
+    $('logout').onclick = function () { store(LS_CODE, null); S.code = ''; S.name = ''; store(LS_NAME, null); renderLogin(); };
+  }
+
+  function renderTabs(active) {
+    $('tabBar').style.display = 'flex';
+    var open = (S.counts && S.counts.open) || 0;
+    $('tabBar').innerHTML =
+      '<div class="' + (active === 'bon' ? 'on' : '') + '" id="tabBon">تسجيل البون</div>' +
+      '<div class="' + (active === 'faults' ? 'on' : '') + '" id="tabFaults">الأعطال' + (open ? ' <span class="cnt">' + open + '</span>' : '') + '</div>';
+    $('tabBon').onclick = function () { if (S.screen !== 'pours' && S.screen !== 'form' && S.screen !== 'pour') load(); };
+    $('tabFaults').onclick = function () { if (S.screen !== 'faults' && S.screen !== 'faultform') renderFaults(); };
+  }
+
+  /* ================= صبات النهاردة ================= */
+  function renderPours() {
+    S.screen = 'pours';
+    renderBar(); renderTabs('bon');
+    $('headTitle').textContent = 'بونات النهاردة';
+    $('headPill').textContent = S.code;
+
+    var pours = S.pours || [];
+    var nBon = 0, sumQty = 0, sumPlan = 0;
+    for (var i = 0; i < pours.length; i++) {
+      nBon += Number(pours[i].bons) || 0;
+      sumQty += Number(pours[i].bonQty) || 0;
+      sumPlan += Number(pours[i].qty) || 0;
+    }
+    $('strip').innerHTML =
+      '<div><span class="k">صبات النهاردة</span><span class="v">' + pours.length + '</span></div>' +
+      '<div><span class="k">بونات</span><span class="v">' + nBon + '</span></div>' +
+      '<div><span class="k">إجمالي البونات</span><span class="v">' + num(sumQty, 1) + ' م³</span></div>';
+
+    if (!pours.length) {
+      $('main').innerHTML = '<div class="empty">مفيش صبات مخططة النهاردة للمحطة دي.<br>تقدر تسجل بون من غير صبة تحت.</div>';
+    } else {
+      var html = '<div class="plist">';
+      for (var p = 0; p < pours.length; p++) {
+        var x = pours[p];
+        var chip = Number(x.bons) > 0
+          ? '<span class="bchip">' + x.bons + ' بون · ' + num(x.bonQty, 1) + ' م³</span>'
+          : '<span class="bchip none">لم يُسجَّل</span>';
+        html += '<div class="pour" data-pour="' + esc(x.planId) + '">' +
+          '<div class="t"><b>' + esc(ptitle(x.client || '—', x.place)) + '</b>' + chip + '</div>' +
+          '<div class="mix">' +
+            '<span><i>الجهد</i><b>' + esc(x.grade || '—') + '</b></span>' +
+            '<span><i>المحتوي</i><b>' + esc(x.content || '—') + '</b></span>' +
+            '<span><i>الكمية المخططة</i><b>' + esc(x.qty || '—') + ' م³</b></span>' +
+            '<span><i>الوقت</i><b>' + esc(x.time || '—') + '</b></span>' +
+            '<span><i>مكان الصب</i><b>' + esc(x.place || '—') + '</b></span>' +
+            '<span><i>طريقة الصب</i><b>' + esc(x.method || '—') + '</b></span>' +
+          '</div>' +
+          '<div class="go"><span>' + (Number(x.bons) > 0 ? 'البونات والمجموع' : 'لسه مفيش بونات') + '</span><span>افتح ←</span></div>' +
+        '</div>';
+      }
+      html += '</div>';
+      $('main').innerHTML = html;
+    }
+    $('actions').innerHTML = '<button class="btn" id="addFree" style="background:#fff;border:1px dashed #9FB3C6;color:var(--navy)">+ بون مش على صبة</button>';
+    $('addFree').onclick = function () { renderForm(null); };
+    $('main').onclick = function (e) {
+      var el = e.target;
+      while (el && el !== $('main') && !el.getAttribute('data-pour')) el = el.parentNode;
+      if (el && el.getAttribute && el.getAttribute('data-pour')) openPour(el.getAttribute('data-pour'));
+    };
+  }
+
+  function findPour(planId) {
+    for (var i = 0; i < (S.pours || []).length; i++) { if (String(S.pours[i].planId) === String(planId)) return S.pours[i]; }
+    return null;
+  }
+
+  /* ================= صبة واحدة + بوناتها ================= */
+  function openPour(planId) {
+    busy(true);
+    api({ opbons: 1, opcode: S.code, planId: planId }).then(function (r) {
+      busy(false);
+      if (!r || !r.ok) { toast('مش قادر أجيب بونات الصبة', true); return; }
+      S.plan = findPour(planId);
+      S.bons = r.bons || [];
+      renderPour(r.qty || 0);
+    }, function () { busy(false); toast('مفيش نت', true); });
+  }
+
+  function renderPour(sumQty) {
+    S.screen = 'pour';
+    renderBar(); renderTabs('bon');
+    var p = S.plan || {};
+    $('headTitle').textContent = ptitle(p.client || 'صبة', p.place);
+    $('headPill').textContent = S.code;
+    $('strip').innerHTML =
+      '<div><span class="k">البونات</span><span class="v">' + (S.bons.length) + '</span></div>' +
+      '<div><span class="k">مجموع البونات</span><span class="v">' + num(sumQty, 1) + ' م³</span></div>' +
+      '<div><span class="k">المخطط</span><span class="v">' + (p.qty ? p.qty + ' م³' : '—') + '</span></div>';
+
+    var html = '';
+    for (var i = 0; i < S.bons.length; i++) {
+      var b = S.bons[i];
+      html += '<div class="bcard"><div class="h"><b>بون ' + esc(b.bonNo || b.id) + '</b><em>' + num(b.qty, 1) + ' م³</em></div>' +
+        '<div class="g">' +
+          '<span><i>الخلاطة</i><b>' + esc(b.mixerNo || '—') + (b.mixerType ? ' ' + esc(b.mixerType) : '') + '</b></span>' +
+          '<span><i>السائق</i><b>' + esc(b.driver || '—') + '</b></span>' +
+          '<span><i>التحميل</i><b>' + esc(b.loadTime ? tOnly(b.loadTime) : '—') + '</b></span>' +
+          '<span><i>المضخة</i><b>' + esc(b.pumpCode || '—') + '</b></span>' +
+        '</div></div>';
+    }
+    if (!S.bons.length) html = '<div class="empty">مفيش بونات على الصبة دي لسه.</div>';
+    var planQty = Number(p.qty) || 0;
+    if (planQty > 0) {
+      html += '<div class="muted">' + (sumQty > planQty
+        ? 'مجموع البونات زاد عن المخطط بـ ' + num(sumQty - planQty, 1) + ' م³ — الكمية المخططة مرجع بس، مفيش منع.'
+        : 'باقي ' + num(planQty - sumQty, 1) + ' م³ من المخطط.') + '</div>';
+    }
+    $('main').innerHTML = html;
+    $('actions').innerHTML =
+      '<button class="btn primary" id="addBon">+ بون تاني</button>' +
+      '<button class="btn" id="addFaultFromPour" style="background:#fff;border:1px solid var(--line);color:var(--navy)">تسجيل عطل على الصبة</button>' +
+      '<button class="btn ghost" id="backPours">رجوع للصبات</button>';
+    $('addBon').onclick = function () { renderForm(p); };
+    $('addFaultFromPour').onclick = function () { S.faultPlan = p; renderFaultForm(); };
+    $('backPours').onclick = function () { load(); };
+  }
+
+  /* ================= فورم البون ================= */
+  function listFor(key, header) { return (S.lists && (S.lists[header] || S.lists[key])) || []; }
+
+  function fieldHtml(key, val, locked) {
+    var f = F[key] || {};
+    var ph = f.ph || '';
+    var tag = locked ? '<span class="fromtag">من الخطة</span>' : '';
+    var cls = locked ? ' class="locked" readonly' : '';
+    var inp;
+    if (f.t === 'date') {
+      inp = '<input type="date" id="f_' + key + '" value="' + esc(val || todayISO()) + '"' + (locked ? ' readonly class="locked"' : '') + '>';
+    } else if (f.t === 'auto') {
+      inp = '<div class="fld" style="color:#647A90;border-style:dashed">هيتسجل وقت الحفظ</div>';
+    } else {
+      var dlId = 'dl_' + key;
+      var opts = listFor(key, f.h);
+      var dl = opts.length ? '<datalist id="' + dlId + '">' + opts.map(function (v) { return '<option value="' + esc(v) + '">'; }).join('') + '</datalist>' : '';
+      var listAttr = opts.length ? ' list="' + dlId + '"' : '';
+      var type = f.t === 'num' ? 'text' : 'text';
+      var wrap = f.u
+        ? '<div class="inwrap"><input type="' + type + '" inputmode="' + (f.t === 'num' ? 'decimal' : 'text') + '" id="f_' + key + '"' + listAttr + ' placeholder="' + esc(ph) + '" value="' + esc(val || '') + '"' + cls + '><span class="u" dir="ltr">' + f.u + '</span></div>'
+        : '<input type="' + type + '" id="f_' + key + '"' + listAttr + ' placeholder="' + esc(ph) + '" value="' + esc(val || '') + '"' + cls + '>';
+      inp = wrap + dl;
+    }
+    return '<label class="f"><span class="lb">' + f.h + tag + '</span>' + inp + '</label>';
+  }
+
+  function renderForm(plan) {
+    S.screen = 'form';
+    renderBar(); renderTabs('bon');
+    $('headTitle').textContent = 'تسجيل بون';
+    $('headPill').textContent = S.code;
+    $('strip').innerHTML = '';
+    var p = plan || null;
+    var locked = { customer: !!p, grade: !!p, content: !!p };
+    var vals = {
+      customer: p ? (p.client || '') : '',
+      grade: p ? (p.grade || '') : '',
+      content: p ? (p.content || '') : '',
+      pourSite: p ? (p.place || '') : '',
+      operator: S.name || ''
+    };
+    var html = '';
+    if (p) {
+      html += '<div class="ctx"><div class="h">بون لصبة من خطة النهاردة</div><div class="g">' +
+        '<span><i>العميل</i><b>' + esc(p.client || '—') + '</b></span>' +
+        '<span><i>الجهد</i><b>' + esc(p.grade || '—') + '</b></span>' +
+        '<span><i>المحتوي</i><b>' + esc(p.content || '—') + '</b></span>' +
+        '<span><i>الكمية المخططة</i><b>' + esc(p.qty || '—') + ' م³</b></span>' +
+        '<span><i>مكان الصب</i><b>' + esc(p.place || '—') + '</b></span>' +
+        '</div></div>';
+    }
+    for (var g = 0; g < GROUPS.length; g++) {
+      var grp = GROUPS[g];
+      var body = '';
+      var pending = [];
+      for (var i = 0; i < grp.k.length; i++) {
+        var key = grp.k[i];
+        if (key === 'date' || key === 'bonNo') { pending.push(key); continue; }
+        pending.push(key);
+      }
+      // صفوف: كل اتنين مع بعض، وملاحظات لوحدها
+      var rowsHtml = '', buf = [];
+      for (var j = 0; j < pending.length; j++) {
+        var k2 = pending[j];
+        if (k2 === 'notes' || k2 === 'pourSite') {
+          if (buf.length) { rowsHtml += rowWrap(buf, vals, locked); buf = []; }
+          rowsHtml += fieldHtml(k2, vals[k2], locked[k2]);
+        } else {
+          buf.push(k2);
+          if (buf.length === 2) { rowsHtml += rowWrap(buf, vals, locked); buf = []; }
+        }
+      }
+      if (buf.length) rowsHtml += rowWrap(buf, vals, locked);
+      html += '<div class="card"><h2>' + grp.t + '</h2><div class="body">' + rowsHtml + '</div></div>';
+    }
+    $('main').innerHTML = html;
+    $('actions').innerHTML =
+      '<button class="btn primary" id="saveBon">حفظ البون</button>' +
+      '<button class="btn" id="saveNext" style="background:#fff;border:1px solid var(--line);color:var(--navy)">حفظ وإضافة بون تاني</button>' +
+      '<button class="btn ghost" id="backFromForm">رجوع</button>';
+    $('saveBon').onclick = function () { saveBon(false); };
+    $('saveNext').onclick = function () { saveBon(true); };
+    $('backFromForm').onclick = function () { if (p) openPour(p.planId); else load(); };
+  }
+
+  function rowWrap(keys, vals, locked) {
+    var h = '<div class="row">';
+    for (var i = 0; i < keys.length; i++) h += fieldHtml(keys[i], (vals || {})[keys[i]], !!(locked || {})[keys[i]]);
+    return h + '</div>';
+  }
+
+  function collectBon() {
+    var d = {};
+    for (var k in F) {
+      if (!F.hasOwnProperty(k)) continue;
+      var el = $('f_' + k);
+      if (el) d[k] = el.value;
+    }
+    return d;
+  }
+
+  function saveBon(again) {
+    if (S.busy) return;
+    var d = collectBon();
+    if (!String(d.customer || '').trim()) { toast('اسم العميل مطلوب', true); return; }
+    var qn = Number(String(d.qty || '').replace(',', '.'));
+    if (!(qn > 0)) { toast('الكمية مطلوبة', true); return; }
+    if (qn > 10) { toast('الكمية ' + d.qty + ' م³ أكبر من سعة الخلاطة (10 م³) — راجع الرقم', true); return; }
+    d.code = S.code;
+    d.planId = S.plan ? S.plan.planId : '';
+    if (!d.operator) d.operator = S.name;
+    busy(true);
+    api({ opbon: 1, data: JSON.stringify(d) }, 20000).then(function (r) {
+      busy(false);
+      if (!r || !r.ok) {
+        if (r && r.error === 'bon-dup') toast('رقم البون ' + (r.bonNo || '') + ' مسجل قبل كده', true);
+        else if (r && r.error === 'qty-over') toast('الكمية أكبر من سعة الخلاطة (10 م³) — راجع الرقم', true);
+        else toast('مش اتحفظ — جرّب تاني', true);
+        return;
+      }
+      toast('اتحفظ البون ' + (r.bonNo || ''));
+      if (S.plan) {
+        if (again) { renderForm(S.plan); }
+        else { openPour(S.plan.planId); }
+      } else {
+        load();
+      }
+    }, function () { busy(false); toast('مفيش نت — البون ما اتحفظش', true); });
+  }
+
+  /* ================= الأعطال ================= */
+  function renderFaults() {
+    S.screen = 'faults';
+    S.faultPlan = null;
+    busy(true);
+    api({ opfaults: 1, opcode: S.code }).then(function (r) {
+      busy(false);
+      if (!r || !r.ok) { toast('مش قادر أجيب الأعطال', true); return; }
+      S.faults = { open: r.open || [], closed: r.closed || [] };
+      S.counts = r.counts || S.counts;
+      renderBar(); renderTabs('faults');
+      $('headTitle').textContent = 'الأعطال';
+      $('headPill').textContent = S.code;
+      var c = S.counts || {};
+      $('strip').innerHTML =
+        '<div><span class="k">أعطال مفتوحة</span><span class="v" style="color:#B3261E">' + (c.open || 0) + '</span></div>' +
+        '<div><span class="k">مغلقة النهارده</span><span class="v">' + (c.closedToday || 0) + '</span></div>' +
+        '<div><span class="k">متوسط مدة الإصلاح</span><span class="v">' + (c.avgMin || 0) + ' د</span></div>';
+
+      var html = '';
+      if (S.faults.open.length) {
+        html += '<div class="warnbar">في ' + S.faults.open.length + ' أعطال مفتوحة — بيتحسب وقتهم لحد ما يتقفلوا</div>';
+        html += '<div class="tabhead"><span>مفتوح</span><span>' + S.faults.open.length + '</span></div>';
+        for (var i = 0; i < S.faults.open.length; i++) {
+          var f = S.faults.open[i];
+          var mins = elapsedMin(f.startedAt);
+          html += '<div class="bcard" style="border-right:3px solid #B3261E">' +
+            '<div class="h"><b>عطل مفتوح</b><em style="background:#FDECEA;border-color:#F3C6C2;color:#B3261E">بقاه ' + mins + ' د</em></div>' +
+            '<div class="g">' +
+              '<span><i>التصنيف</i><b>' + esc(f.cat) + '</b></span>' +
+              '<span><i>نوع العطل</i><b>' + esc(f.faultType || '—') + '</b></span>' +
+              '<span><i>الخلاطة أو المضخة</i><b>' + esc(f.equip || '—') + '</b></span>' +
+              '<span><i>المشغل</i><b>' + esc(f.operator || '—') + '</b></span>' +
+              (f.pour ? '<span><i>الصبة</i><b>' + esc(f.pour) + '</b></span>' : '') +
+            '</div>' +
+            (f.desc ? '<div class="muted" style="text-align:right;margin-top:6px">' + esc(f.desc) + '</div>' : '') +
+            '<div class="g" style="margin-top:6px"><span><i>بدأ</i><b>' + esc(f.startedAt) + '</b></span></div>' +
+            '<button class="btn small" data-solve="' + esc(f.id) + '" style="margin-top:8px;background:var(--gold);border-color:var(--gold-d);color:#2A1B00">تم حل العطل</button>' +
+          '</div>';
+        }
+      }
+      if (S.faults.closed.length) {
+        html += '<div class="tabhead" style="margin-top:6px"><span>مغلق النهارده</span><span>' + S.faults.closed.length + '</span></div>';
+        for (var j = 0; j < S.faults.closed.length; j++) {
+          var g2 = S.faults.closed[j];
+          html += '<div class="bcard" style="border-right:3px solid #1B7A4A">' +
+            '<div class="h"><b>' + esc(g2.cat) + '</b><em style="background:#EAF5EE;border-color:#BFDCC9;color:#1B7A4A">المدة ' + (g2.minutes === null ? '—' : g2.minutes) + ' د</em></div>' +
+            '<div class="g">' +
+              '<span><i>نوع العطل</i><b>' + esc(g2.faultType || '—') + '</b></span>' +
+              '<span><i>الخلاطة أو المضخة</i><b>' + esc(g2.equip || '—') + '</b></span>' +
+              (g2.pour ? '<span><i>الصبة</i><b>' + esc(g2.pour) + '</b></span>' : '') +
+              '<span><i>المشغل</i><b>' + esc(g2.operator || '—') + '</b></span>' +
+              '<span><i>من</i><b>' + esc(g2.startedAt) + '</b></span>' +
+              '<span><i>إلى</i><b>' + esc(g2.solvedAt || '—') + '</b></span>' +
+            '</div>' +
+            '<button class="btn ghost small" data-delf="' + esc(g2.id) + '" style="margin-top:8px">حذف</button>' +
+          '</div>';
+        }
+      }
+      if (!html) html = '<div class="empty">مفيش أعطال مسجلة النهاردة.</div>';
+      $('main').innerHTML = html;
+      $('actions').innerHTML = '<button class="btn primary" id="addFault">+ تسجيل عطل</button>';
+      $('addFault').onclick = function () { renderFaultForm(); };
+      $('main').onclick = function (e) {
+        var t = e.target;
+        if (t && t.getAttribute && t.getAttribute('data-solve')) { solveFault(t.getAttribute('data-solve')); return; }
+        if (t && t.getAttribute && t.getAttribute('data-delf')) { delFault(t.getAttribute('data-delf')); return; }
+      };
+    }, function () { busy(false); toast('مفيش نت', true); });
+  }
+
+  function elapsedMin(startedAt) {
+    var m = /^(\d{4})-(\d{2})-(\d{2})[ T](\d{1,2}):(\d{2})/.exec(String(startedAt || ''));
+    if (!m) return 0;
+    var d = new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]), Number(m[4]), Number(m[5]), 0);
+    return Math.max(0, Math.round((Date.now() - d.getTime()) / 60000));
+  }
+
+  function renderFaultForm() {
+    S.screen = 'faultform';
+    renderBar(); renderTabs('faults');
+    $('headTitle').textContent = 'تسجيل عطل';
+    $('headPill').textContent = S.code;
+    $('strip').innerHTML = '';
+    function dl(id, vals) {
+      if (!vals || !vals.length) return '';
+      return '<datalist id="' + id + '">' + vals.map(function (v) { return '<option value="' + esc(v) + '">'; }).join('') + '</datalist>';
+    }
+    var cats = listFor('cat', 'تصنيف العطل');
+    var types = listFor('faultType', 'نوع العطل');
+    var equips = (listFor('mixerNo', 'رقم الخلاطة')).concat(listFor('pumpCode', 'كود المضخة'));
+    var ops = listFor('operator', 'اسم المشغل');
+
+    // الصبة: مقفولة لو الفورم اتفتح من صبة، واختيارية لو من تاب الأعطال
+    var pourField;
+    if (S.faultPlan) {
+      var pp = S.faultPlan;
+      var meta = [pp.grade, pp.content, (pp.qty ? pp.qty + ' م³' : ''), pp.method, pp.time].filter(function (v) { return !!v; }).join(' · ');
+      pourField = '<label class="f"><span class="lb">الصبة <span class="fromtag">من الصبة</span></span>' +
+        '<div class="fld" style="height:auto;padding:9px 10px;display:block;line-height:1.7">' +
+          '<b style="font-size:12.5px">' + esc(ptitle(pp.client || '', pp.place)) + '</b>' +
+          '<span style="display:block;font-size:10px;color:#647A90;margin-top:2px">' + esc(meta) + '</span>' +
+        '</div></label>';
+    } else {
+      var popts = '<option value="">من غير صبة</option>';
+      for (var pi = 0; pi < (S.pours || []).length; pi++) {
+        var pz = S.pours[pi];
+        popts += '<option value="' + esc(pz.planId) + '">' + esc(ptitle(pz.client || '', pz.place) + ' · ' + (pz.grade || '') + '/' + (pz.content || '') + (pz.time ? ' · ' + pz.time : '')) + '</option>';
+      }
+      pourField = '<label class="f"><span class="lb">الصبة (اختياري)</span>' +
+        '<select id="g_pour">' + popts + '</select>' +
+        '<div style="font-size:9.5px;color:#647A90;margin-top:4px">لو العطل على صبة معيّنة اختارها من اللستة، وإلا سيبها «من غير صبة»</div></label>';
+    }
+    $('main').innerHTML =
+      '<div class="card"><h2>بيانات العطل</h2><div class="body">' +
+        '<div class="row">' +
+          '<label class="f"><span class="lb">التصنيف</span><input id="g_cat" list="dl_fcat" placeholder="تشوينات / خامات / عطل عميل">' + dl('dl_fcat', cats) + '</label>' +
+          '<label class="f"><span class="lb">نوع العطل (اختياري)</span><input id="g_ftype" list="dl_ftype" placeholder="تأخير الصب / نقص أسمنت">' + dl('dl_ftype', types) + '</label>' +
+        '</div>' +
+        pourField +
+        '<label class="f"><span class="lb">الخلاطة أو المضخة</span><input id="g_equip" list="dl_equip" placeholder="رقم الخلاطة أو كود المضخة">' + dl('dl_equip', equips) + '</label>' +
+        '<label class="f"><span class="lb">المشغل</span><input id="g_operator" list="dl_gop" placeholder="اسم المشغل" value="' + esc(S.name || '') + '">' + dl('dl_gop', ops) + '</label>' +
+        '<label class="f"><span class="lb">وقت العطل</span><input type="datetime-local" id="g_start" value="' + nowDT() + '"></label>' +
+        '<label class="f"><span class="lb">الوصف</span><input id="g_desc" placeholder="إيه اللي حصل"></label>' +
+      '</div></div>';
+    $('actions').innerHTML =
+      '<button class="btn primary" id="saveFault">حفظ العطل</button>' +
+      '<button class="btn" id="backFaults" style="background:#fff;border:1px solid var(--line);color:var(--navy)">رجوع للأعطال</button>';
+    $('saveFault').onclick = function () {
+      var cat = String(($('g_cat') || {}).value || '').trim();
+      if (!cat) { toast('اكتب التصنيف الأول', true); return; }
+      var startVal = ($('g_start') || {}).value || '';
+      var startedAt = startVal ? startVal.replace('T', ' ') : '';
+      var planId = S.faultPlan ? String(S.faultPlan.planId || '') : String((($('g_pour') || {}).value) || '');
+      var data = {
+        code: S.code, cat: cat, planId: planId,
+        faultType: ($('g_ftype') || {}).value || '',
+        equip: ($('g_equip') || {}).value || '',
+        operator: ($('g_operator') || {}).value || S.name || '',
+        startedAt: startedAt,
+        desc: ($('g_desc') || {}).value || ''
+      };
+      busy(true);
+      api({ opfsave: 1, data: JSON.stringify(data) }, 15000).then(function (r) {
+        busy(false);
+        if (!r || !r.ok) { toast('مش اتحفظ العطل', true); return; }
+        toast('اتسجل العطل');
+        S.faultPlan = null;
+        renderFaults();
+      }, function () { busy(false); toast('مفيش نت', true); });
+    };
+    $('backFaults').onclick = function () { S.faultPlan = null; renderFaults(); };
+  }
+
+  function solveFault(id) {
+    busy(true);
+    api({ opfsolve: id, opcode: S.code }, 15000).then(function (r) {
+      busy(false);
+      if (!r || !r.ok) { toast('مش عارف أقفل العطل', true); return; }
+      toast('اتقفل العطل — المدة ' + r.minutes + ' د');
+      renderFaults();
+    }, function () { busy(false); toast('مفيش نت', true); });
+  }
+
+  function delFault(id) {
+    if (!confirm('هيتشال العطل من السجل. متأكد؟')) return;
+    busy(true);
+    api({ opfdel: id, opcode: S.code }, 15000).then(function (r) {
+      busy(false);
+      if (!r || !r.ok) { toast('مش عارف أحذف العطل', true); return; }
+      toast('اتشال');
+      renderFaults();
+    }, function () { busy(false); toast('مفيش نت', true); });
+  }
+
+  /* ================= بداية ================= */
+  function boot() {
+    var code = read(LS_CODE);
+    var name = read(LS_NAME);
+    if (code && name) {
+      S.code = code; S.name = name;
+      busy(true);
+      api({ oplogin: code }).then(function (r) {
+        busy(false);
+        if (r && r.ok) { S.station = r.station || ''; load(); }
+        else { store(LS_CODE, null); renderLogin(); }
+      }, function () { busy(false); renderLogin(); });
+    } else {
+      renderLogin();
+    }
+  }
+
+  boot();
+})();
+</script>
+</body>
+</html>
