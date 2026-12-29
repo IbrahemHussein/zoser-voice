@@ -711,6 +711,11 @@ input[type=date],input[type=time]{text-align:right}
   }
 
   function renderFaultForm() {
+    if (!S.faultPlan && !(S.pours && S.pours.length)) {
+      toast('مفيش صبات النهاردة — كلّم مدير المحطة يعمل المخطط الأول', true);
+      renderFaults();
+      return;
+    }
     S.screen = 'faultform';
     renderBar(); renderTabs('faults');
     $('headTitle').textContent = 'تسجيل عطل';
@@ -736,14 +741,14 @@ input[type=date],input[type=time]{text-align:right}
           '<span style="display:block;font-size:10px;color:#647A90;margin-top:2px">' + esc(meta) + '</span>' +
         '</div></label>';
     } else {
-      var popts = '<option value="">من غير صبة</option>';
+      var popts = '';
       for (var pi = 0; pi < (S.pours || []).length; pi++) {
         var pz = S.pours[pi];
         popts += '<option value="' + esc(pz.planId) + '">' + esc(ptitle(pz.client || '', pz.place) + ' · ' + (pz.grade || '') + '/' + (pz.content || '') + (pz.time ? ' · ' + pz.time : '')) + '</option>';
       }
-      pourField = '<label class="f"><span class="lb">الصبة (اختياري)</span>' +
+      pourField = '<label class="f"><span class="lb">الصبة (مطلوبة)</span>' +
         '<select id="g_pour">' + popts + '</select>' +
-        '<div style="font-size:9.5px;color:#647A90;margin-top:4px">لو العطل على صبة معيّنة اختارها من اللستة، وإلا سيبها «من غير صبة»</div></label>';
+        '<div style="font-size:9.5px;color:#647A90;margin-top:4px">العطل لازم يتسجل على صبة من مخطط النهاردة</div></label>';
     }
     $('main').innerHTML =
       '<div class="card"><h2>بيانات العطل</h2><div class="body">' +
@@ -766,6 +771,7 @@ input[type=date],input[type=time]{text-align:right}
       var startVal = ($('g_start') || {}).value || '';
       var startedAt = startVal ? startVal.replace('T', ' ') : '';
       var planId = S.faultPlan ? String(S.faultPlan.planId || '') : String((($('g_pour') || {}).value) || '');
+      if (!planId) { toast('اختار الصبة الأول — مفيش عطل من غير صبة', true); return; }
       var data = {
         code: S.code, cat: cat, planId: planId,
         faultType: ($('g_ftype') || {}).value || '',
@@ -777,7 +783,11 @@ input[type=date],input[type=time]{text-align:right}
       busy(true);
       api({ opfsave: 1, data: JSON.stringify(data) }, 15000).then(function (r) {
         busy(false);
-        if (!r || !r.ok) { toast('مش اتحفظ العطل', true); return; }
+        if (!r || !r.ok) {
+          if (r && (r.error === 'no-plan' || r.error === 'plan-station' || r.error === 'plan-not-today')) toast('العطل لازم يتسجل على صبة من مخطط النهاردة — كلّم مدير المحطة', true);
+          else toast('مش اتحفظ العطل', true);
+          return;
+        }
         toast('اتسجل العطل');
         S.faultPlan = null;
         renderFaults();
