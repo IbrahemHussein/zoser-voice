@@ -64,11 +64,11 @@ main{flex:1 1 auto;padding:11px 11px 96px;display:flex;flex-direction:column;gap
 .inline-audio{margin-top:8px;width:100%;height:40px;display:block}
 
 /* ===== ستاتس وفلتر ===== */
-.stats{background:#fff;border:1px solid var(--line);display:grid;grid-template-columns:1fr 1fr 1fr}
+.stats{background:#fff;border:1px solid var(--line);display:grid;grid-template-columns:repeat(4,1fr)}
 .stats>div{padding:10px 4px;text-align:center;border-left:1px solid #E7EDF2}
 .stats>div:last-child{border-left:0}
-.stats b{display:block;font-size:17px;font-weight:800;color:var(--navy);line-height:1.3}
-.stats span{display:block;font-size:9.5px;color:var(--muted);margin-top:2px}
+.stats b{display:block;font-size:14.5px;font-weight:800;color:var(--navy);line-height:1.3}
+.stats span{display:block;font-size:8.5px;color:var(--muted);margin-top:2px;line-height:1.4}
 .chips{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
 .chip{font-family:inherit;font-size:11px;font-weight:800;padding:7px 10px;border:1px solid var(--line);background:#fff;color:var(--muted);cursor:pointer;border-radius:0}
 .chip.on{background:var(--navy);border-color:var(--navy);color:#fff}
@@ -167,6 +167,37 @@ main{flex:1 1 auto;padding:11px 11px 96px;display:flex;flex-direction:column;gap
 .mini.del{color:#8E2B20;border-color:#E3B4AE}
 .toast{position:fixed;bottom:86px;left:50%;transform:translateX(-50%);background:linear-gradient(180deg,#1D4C74 0%,#173F62 100%);color:#fff;font-size:12px;font-weight:700;padding:10px 16px;z-index:50;border-right:3px solid var(--gold);max-width:90%;text-align:center}
 .toast[hidden]{display:none}
+
+/* ==== عدد البونات جنب اسم الصبة (v27) ==== */
+.bchip{font-size:9.5px;font-weight:800;color:#7A5310;background:#FFF4DF;border:1px solid #E09A18;padding:1px 6px;white-space:nowrap;margin-inline-start:6px}
+
+/* ==== v28: كارت الصبة الجديد + شريط المحطة ==== */
+.pbar{height:7px;background:#E6ECF2;border:1px solid #DCE4EC;margin:0 10px;position:relative}
+.pbar i{position:absolute;inset:0 auto 0 0;background:#0E4069;display:block}
+.pbar.over i{background:#1F6B63}
+.pnums{display:flex;align-items:baseline;padding:6px 10px 8px}
+.pnums .pu{font-size:12px;font-weight:800;color:#0E4069}
+.pnums .pu i{font-style:normal;font-size:9.5px;color:#647A90;font-weight:600}
+.pnums .ps{margin-inline-start:auto;font-size:10px;font-weight:700;color:#647A90}
+.pnums .ps.up{color:#1F6B63}
+.rep2{display:flex;border-top:1px solid #EDF1F5}
+.rep2 button{flex:1;font-family:inherit;font-size:11.5px;font-weight:800;border:0;padding:9px 6px;display:flex;align-items:center;justify-content:center;gap:6px;cursor:pointer}
+.rep2 .b1{background:#0E4069;color:#fff}
+.rep2 .b2{background:#fff;color:#0E4069;border-right:1px solid #D5DEE7}
+.pcard .cl em{display:inline-block;font-style:normal;font-size:9.5px;color:#647A90;font-weight:700;margin-inline-start:6px}
+
+/* ==== v28: تعديل كمية الصبة ==== */
+.editrow{display:flex;align-items:center;gap:8px;border-top:1px solid #EDF1F5;background:#FAFBFC;padding:5px 10px;font-size:9.5px;color:#647A90}
+.editrow .ed{margin-inline-start:auto;font-weight:800;color:#0E4069;border-bottom:1px solid #FBAC27;padding-bottom:1px;cursor:pointer}
+.qrows{display:flex;flex-direction:column;gap:6px;margin:4px 0 10px}
+.qrows .qr{display:flex;justify-content:space-between;font-size:11px;border-bottom:1px dashed #EDF1F5;padding-bottom:5px}
+.qrows .qr span{color:#647A90}
+.qrows .qr b{color:#0E4069;font-weight:800}
+.qlabel{display:block;font-size:10px;color:#647A90;margin-bottom:5px}
+.qinput{width:100%;height:46px;border:1px solid #D5DEE7;background:#fff;font-family:inherit;font-size:22px;font-weight:800;color:#0E4069;text-align:center;border-radius:0}
+.qprev{font-size:10.5px;color:#647A90;margin-top:8px;line-height:1.8}
+.qprev b{color:#1F6B63;font-weight:800}
+.qprev .bad{color:#B3261E;font-weight:800}
 </style>
 </head>
 <body>
@@ -275,6 +306,19 @@ main{flex:1 1 auto;padding:11px 11px 96px;display:flex;flex-direction:column;gap
   </div>
 </div>
 
+<div id="qsheet" class="sheetwrap" hidden>
+  <div class="sheetbg" id="qsBg"></div>
+  <div class="sheet">
+    <div class="shead"><b id="qsTitle">تعديل كمية الصبة</b><button class="x" id="qsClose" type="button">×</button></div>
+    <div class="ssub" id="qsSub"></div>
+    <div class="qrows" id="qsRows"></div>
+    <label class="qlabel" for="qsInput">الكمية الجديدة (م³)</label>
+    <input id="qsInput" class="qinput" type="text" inputmode="decimal" placeholder="140">
+    <div class="qprev" id="qsPrev"></div>
+    <button id="qsSave" class="btn primary" type="button" style="margin-top:10px">✓ حفظ الكمية</button>
+  </div>
+</div>
+
 <div id="toast" class="toast" hidden></div>
 
 <script>
@@ -299,6 +343,10 @@ main{flex:1 1 auto;padding:11px 11px 96px;display:flex;flex-direction:column;gap
       sheet=document.getElementById('sheet'), sheetBg=document.getElementById('sheetBg'),
       shClose=document.getElementById('shClose'), shTitle=document.getElementById('shTitle'), shSub=document.getElementById('shSub'),
       shPour=document.getElementById('shPour'),
+      qsheet=document.getElementById('qsheet'), qsInput=document.getElementById('qsInput'),
+      qsSave=document.getElementById('qsSave'), qsClose=document.getElementById('qsClose'), qsBg=document.getElementById('qsBg'),
+      qsSub=document.getElementById('qsSub'), qsTitle=document.getElementById('qsTitle'), qsRows=document.getElementById('qsRows'),
+      qsPrev=document.getElementById('qsPrev'),
       tsheet=document.getElementById('tsheet'), tsText=document.getElementById('tsText'),
       tsSave=document.getElementById('tsSave'), tsClose=document.getElementById('tsClose'),
       tsBg=document.getElementById('tsBg'), tsSub=document.getElementById('tsSub'), tsTitle=document.getElementById('tsTitle'),
@@ -448,7 +496,8 @@ main{flex:1 1 auto;padding:11px 11px 96px;display:flex;flex-direction:column;gap
 
   function pourFromServer(p){
     return {planId:p.planId||'', client:p.client||'', grade:p.grade||'', content:p.content||'', cement:p.cement||'',
-            qty:p.qty||'', place:p.place||'', method:p.method||'', time:p.time||'', hasReport:!!p.hasReport};
+            qty:p.qty||'', place:p.place||'', method:p.method||'', time:p.time||'', hasReport:!!p.hasReport,
+            bons:Number(p.bons||0), reports:Number(p.reports||0)};
   }
 
   /* بعد الحفظ: نقرأ الخطة من السيرفر تاني — الصبات المحفوظة ككروت + كارت فاضي للجديدة */
@@ -469,10 +518,13 @@ main{flex:1 1 auto;padding:11px 11px 96px;display:flex;flex-direction:column;gap
     var done=plans.filter(function(p){return p.done;});
     var qty=plans.reduce(function(a,p){return a+num(p.qty);},0);
 
+    var poured=plans.reduce(function(a,p){return a+num(p.bonQty);},0);
+    var pctAll=qty>0?Math.round(poured*100/qty):0;
     statsEl.innerHTML =
-      '<div><b>'+plans.length+'</b><span>صبات النهاردة</span></div>'+
-      '<div><b>'+(qty||0)+'</b><span>م³ مخططة</span></div>'+
-      '<div><b>'+done.length+'/'+plans.length+'</b><span>تم تسجيلها</span></div>';
+      '<div><b>'+plans.length+'</b><span>عدد الصبات</span></div>'+
+      '<div><b>'+lat(qty||0)+'</b><span>إجمالي المخطط م³</span></div>'+
+      '<div><b>'+lat(poured||0)+'</b><span>إجمالي المصبوب م³</span></div>'+
+      '<div><b>'+pctAll+'%</b><span>نسبة التحقيق</span></div>';
 
     chipsEl.innerHTML =
       chip('all','الكل',plans.length)+
@@ -501,24 +553,36 @@ main{flex:1 1 auto;padding:11px 11px 96px;display:flex;flex-direction:column;gap
       var p=list[i];
       var idx=plans.indexOf(p)+1;
       var badge = p.done ? '<span class="badge ok">✓ تم</span>' : '<span class="badge">لم يُسجَّل</span>';
+      var planQ=num(p.qty), pouredQ=num(p.bonQty);
+      var pct=planQ>0?Math.min(100,Math.round(pouredQ*100/planQ)):0;
+      var over=planQ>0&&pouredQ>planQ;
+      var leftTxt='';
+      if(planQ>0){
+        if(over) leftTxt='زيادة <bdi dir="ltr">+'+lat(pouredQ-planQ)+'</bdi> م³';
+        else if(pouredQ===planQ) leftTxt='المخطط اتكمل';
+        else leftTxt='باقي '+lat(planQ-pouredQ)+' م³';
+      }
       html += '<div class="pcard" data-pid="'+esc(p.planId)+'">'+
-        '<div class="phead"><span class="num">'+idx+'</span><div class="cl"><b>'+esc(clientName(p.client))+'</b>'+(clientArea(p.client)?'<span>'+esc(clientArea(p.client))+'</span>':'')+'</div>'+badge+'</div>'+
-        '<div class="f2">'+fld('الجهد',p.grade||'—')+fld('المحتوي',p.content?lat(p.content):'—')+'</div>'+
-        '<div class="f2">'+fld('نوع الاسمنت',p.cement||'—')+fld('الكمية',p.qty?lat(p.qty):'—')+'</div>'+
-        '<div class="f2">'+fld('الوقت',p.time?fmtTime(p.time):'—')+fld('طريقة الصب',p.method||'—')+'</div>'+
-        fld('مكان الصب',p.place||'—');
-      if(p.done){
-        var t=(p.report&&p.report.time)?('تم التسجيل '+fmtTime(p.report.time)):'تم التسجيل';
-        html += '<div class="doneline"><span class="ok">✓ '+esc(t)+'</span>'+
-          (p.report&&p.report.fileId ? '<button class="play" type="button" data-play="'+esc(p.report.fileId)+'">▶ اسمع التقرير</button>' : '')+
-          '</div>';
-        html += '<div data-audiobox="'+esc(p.planId)+'"></div>';
-      } else {
-        html += '<div class="addrow"><button class="addrep" type="button" data-add="'+esc(p.planId)+'">'+
-          '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3a3 3 0 0 1 3 3v6a3 3 0 0 1-6 0V6a3 3 0 0 1 3-3z"/><path d="M5 11a7 7 0 0 0 14 0"/><path d="M12 18v3"/><path d="M8.5 21h7"/></svg>'+
+        '<div class="phead"><span class="num">'+idx+'</span><div class="cl"><b>'+esc(clientName(p.client))+'</b>'+
+          '<em>'+esc((p.grade||'—')+' / '+(p.content?lat(p.content):'—'))+'</em></div>'+
+        (function(){
+          var parts=[];
+          if(p.bons) parts.push(p.bons===1?'عربية واحدة':(p.bons===2?'عربيتين':p.bons+' عربيات'));
+          var rc=Number(p.reports||0);
+          parts.push(rc===0?'مفيش تقارير':(rc===1?'تقرير واحد':(rc===2?'تقريرين':rc+' تقارير')));
+          return '<span class="bchip">'+parts.join(' · ')+'</span>';
+        })()+badge+'</div>'+
+        '<div class="pbar'+(over?' over':'')+'"><i style="width:'+pct+'%"></i></div>'+
+        '<div class="pnums"><div class="pu">'+lat(pouredQ)+' <i>من '+lat(planQ)+' م³</i></div>'+
+          '<div class="ps'+(over?' up':'')+'">'+leftTxt+'</div></div>'+
+        '<div class="editrow"><span>تعديل كمية الصبة</span><span class="ed" data-qty="'+esc(p.planId)+'">تعديل الكمية</span></div>';
+      {
+        html += '<div class="rep2">'+
+          '<button class="b1" type="button" data-add="'+esc(p.planId)+'">'+
+          '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3a3 3 0 0 1 3 3v6a3 3 0 0 1-6 0V6a3 3 0 0 1 3-3z"/><path d="M5 11a7 7 0 0 0 14 0"/><path d="M12 18v3"/><path d="M8.5 21h7"/></svg>'+
           'أضف التقرير</button>'+
-          '<button class="writebtn" type="button" data-write="'+esc(p.planId)+'">'+
-          '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>'+
+          '<button class="b2" type="button" data-write="'+esc(p.planId)+'">'+
+          '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>'+
           'أو اكتب التقرير</button></div>';
       }
       html += '</div>';
@@ -546,6 +610,8 @@ main{flex:1 1 auto;padding:11px 11px 96px;display:flex;flex-direction:column;gap
     if(addBtn){ openSheet(addBtn.getAttribute('data-add')); return; }
     var wBtn=t.closest?t.closest('[data-write]'):null;
     if(wBtn){ openWrite(wBtn.getAttribute('data-write')); return; }
+    var qBtn=t.closest?t.closest('[data-qty]'):null;
+    if(qBtn){ openQty(qBtn.getAttribute('data-qty')); return; }
     var playBtn=t.closest?t.closest('[data-play]'):null;
     if(playBtn){ toggleAudio(playBtn); return; }
   });
@@ -554,8 +620,7 @@ main{flex:1 1 auto;padding:11px 11px 96px;display:flex;flex-direction:column;gap
   function openWrite(planId){
     var p=null, plans=(state.today&&state.today.plans)||[];
     for(var i=0;i<plans.length;i++) if(plans[i].planId===planId) p=plans[i];
-    if(p && p.done) return;                 // الصبة اللي اتسجلت خلاص — مفيش تعديل عليها
-    tsPlanId=planId||'';
+    tsPlanId=planId||'';                    // كل تقرير جديد = سطر جديد، مفيش قفل بعد الأول
     tsTitle.textContent='تقرير مكتوب';
     tsSub.textContent=p?(clientName(p.client)+(p.time?' · '+fmtTime(p.time):'')):'';
     tsText.value='';
@@ -576,6 +641,55 @@ main{flex:1 1 auto;padding:11px 11px 96px;display:flex;flex-direction:column;gap
       else { toast('مش اتحفظ — جرّب تاني',3600); }
     },function(){
       tsSave.disabled=false; tsSave.textContent=old;
+      toast('مفيش نت — جرّب تاني',3600);
+    });
+  });
+
+  /* ===== تعديل كمية الصبة (مدير المحطة بس) ===== */
+  var qsPlanId=null, qsPour=null;
+  function qRow(lab,val){ return '<div class="qr"><span>'+esc(lab)+'</span><b>'+val+'</b></div>'; }
+  function openQty(planId){
+    var p=null, plans=(state.today&&state.today.plans)||[];
+    for(var i=0;i<plans.length;i++) if(plans[i].planId===planId) p=plans[i];
+    if(!p){ toast('الصبة مش موجودة — حدّث الصفحة'); return; }
+    qsPlanId=planId; qsPour=p;
+    var planQ=num(p.qty), pouredQ=num(p.bonQty);
+    qsTitle.textContent='تعديل كمية الصبة';
+    qsSub.textContent=clientName(p.client)+' · '+(p.grade||'')+(p.content?' / '+lat(p.content):'');
+    qsRows.innerHTML=qRow('المخطط الحالي', lat(planQ)+' م³')+
+                     qRow('المصبوب لحد دلوقتي', lat(pouredQ)+' م³')+
+                     qRow('الباقي للمشغل', lat(Math.max(0,planQ-pouredQ))+' م³');
+    qsInput.value=planQ?String(planQ):'';
+    qsPreview();
+    qsheet.hidden=false; document.body.style.overflow='hidden';
+    setTimeout(function(){ try{ qsInput.focus(); qsInput.select(); }catch(e){} },200);
+  }
+  function closeQty(){ qsheet.hidden=true; document.body.style.overflow=''; qsPlanId=null; qsPour=null; }
+  function qsPreview(){
+    if(!qsPour){ return; }
+    var planQ=num(qsPour.qty), pouredQ=num(qsPour.bonQty);
+    var v=Number(String(qsInput.value||'').replace(',','.'));
+    if(!(v>0)){ qsPrev.innerHTML='<span class="bad">اكتب كمية أكبر من صفر.</span>'; return; }
+    if(v<pouredQ){ qsPrev.innerHTML='<span class="bad">مش ينفع أقل من المصبوب ('+lat(pouredQ)+' م³).</span>'; return; }
+    var rem=Math.max(0,v-pouredQ), d=v-planQ;
+    var sign=d>0?(' <b>(+'+lat(d)+')</b>'):(d<0?(' ('+lat(d)+')'):'');
+    qsPrev.innerHTML='الباقي للمشغل هيبقى <b>'+lat(rem)+' م³</b>'+sign;
+  }
+  if(qsInput) qsInput.addEventListener('input',qsPreview);
+  if(qsClose) qsClose.addEventListener('click',closeQty);
+  if(qsBg) qsBg.addEventListener('click',closeQty);
+  if(qsSave) qsSave.addEventListener('click',function(){
+    var v=String(qsInput.value||'').trim();
+    if(!(Number(v.replace(',','.'))>0)){ toast('اكتب الكمية الأول'); return; }
+    if(!state.code){ toast('ادخل بكود المحطة الأول'); return; }
+    qsSave.disabled=true; var old=qsSave.textContent; qsSave.textContent='بيتحفظ…';
+    jsonp(UPLOAD_URL,{setqty:'1',data:JSON.stringify({code:state.code,planId:qsPlanId,qty:v})},15000).then(function(d){
+      qsSave.disabled=false; qsSave.textContent=old;
+      if(d&&d.ok){ closeQty(); toast(d.unchanged?'الكمية زي ما هي':'اتحفظت الكمية ✓'); loadToday(); }
+      else if(d&&d.error==='qty-below-poured'){ toast('مش ينفع أقل من المصبوب ('+lat(d.poured)+' م³)',3600); }
+      else { toast('مش اتحفظت — جرّب تاني',3600); }
+    },function(){
+      qsSave.disabled=false; qsSave.textContent=old;
       toast('مفيش نت — جرّب تاني',3600);
     });
   });
